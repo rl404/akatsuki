@@ -35,7 +35,7 @@ func (sql *SQL) Get(ctx context.Context, data entity.GetRequest) ([]*entity.Anim
 	query := sql.db
 
 	if data.Title != "" {
-		query = query.Where("title ilike ? or title_synonym ilike ? or title_english ilike ? or title_japanese ilike ?", "%"+data.Title+"%", "%"+data.Title+"%", "%"+data.Title+"%", "%"+data.Title+"%")
+		query = query.Where("LOWER(title) LIKE LOWER(?) or LOWER(title_synonym) LIKE LOWER(?) or LOWER(title_english) LIKE LOWER(?) or LOWER(title_japanese) LIKE LOWER(?)", "%"+data.Title+"%", "%"+data.Title+"%", "%"+data.Title+"%", "%"+data.Title+"%")
 	}
 
 	if data.NSFW != nil {
@@ -384,14 +384,14 @@ func (sql *SQL) GetHistories(ctx context.Context, data entity.GetHistoriesReques
 
 	switch data.Group {
 	case entity.Yearly:
-		selects = append(selects, "date_part('year',created_at) as year")
-		query.Group("date_part('year',created_at)").Order("year asc")
+		selects = append(selects, "EXTRACT(YEAR FROM created_at) as year")
+		query.Group("EXTRACT(YEAR FROM created_at)").Order("year asc")
 	case entity.Monthly:
-		selects = append(selects, "date_part('year',created_at) as year, date_part('month',created_at) as month")
-		query.Group("date_part('year',created_at), date_part('month',created_at)").Order("year asc, month asc")
+		selects = append(selects, "EXTRACT(YEAR FROM created_at) as year, EXTRACT(MONTH FROM created_at) as month")
+		query.Group("EXTRACT(YEAR FROM created_at), EXTRACT(MONTH FROM created_at)").Order("year asc, month asc")
 	case entity.Weekly:
-		selects = append(selects, "date_part('year',created_at) as year, date_part('month',created_at) as month, to_char(created_at,'W') as week")
-		query.Group("date_part('year',created_at), date_part('month',created_at), to_char(created_at,'W')").Order("year asc, month asc, week asc")
+		selects = append(selects, "EXTRACT(YEAR FROM created_at) as year, EXTRACT(MONTH FROM created_at) as month, FLOOR((EXTRACT(DAY FROM created_at) - 1) / 7) + 1 as week")
+		query.Group("EXTRACT(YEAR FROM created_at), EXTRACT(MONTH FROM created_at), FLOOR((EXTRACT(DAY FROM created_at) - 1) / 7) + 1").Order("year asc, month asc, week asc")
 	}
 
 	var histories []animeStatsHistory
