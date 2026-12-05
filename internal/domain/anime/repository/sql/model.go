@@ -83,7 +83,7 @@ type AnimeStudio struct {
 // AnimeStatsHistory is anime_stats_history database model.
 type AnimeStatsHistory struct {
 	ID            int64
-	AnimeID       int64 `gorm:"index"`
+	AnimeID       int64 `gorm:"index:history_anime_id_index;index:history_created_at"`
 	Mean          float64
 	Rank          int
 	Popularity    int
@@ -94,7 +94,7 @@ type AnimeStatsHistory struct {
 	UserOnHold    int
 	UserDropped   int
 	UserPlanned   int
-	CreatedAt     time.Time
+	CreatedAt     time.Time `gorm:"index:history_created_at"`
 }
 
 func (a *Anime) toEntity() *entity.Anime {
