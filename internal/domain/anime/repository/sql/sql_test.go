@@ -79,7 +79,7 @@ func (suite *testSuite) TestGet() {
 		{
 			name:          "err-select",
 			param:         entity.GetRequest{},
-			query:         `SELECT * FROM "anime" WHERE "anime"."deleted_at" IS NULL ORDER BY rank = 0 nulls last, rank asc LIMIT $1`,
+			query:         `SELECT * FROM "anime" WHERE "anime"."deleted_at" IS NULL ORDER BY case when "rank" is null then 2 when "rank" = 0 then 1 else 0 end asc, "rank" asc LIMIT $1`,
 			queryArgs:     []driver.Value{0},
 			queryReturn:   []*sqlmock.Rows{},
 			queryError:    errDummy,
@@ -91,7 +91,7 @@ func (suite *testSuite) TestGet() {
 		{
 			name:             "err-count",
 			param:            entity.GetRequest{Limit: 1},
-			query:            `SELECT * FROM "anime" WHERE "anime"."deleted_at" IS NULL ORDER BY rank = 0 nulls last, rank asc LIMIT $1`,
+			query:            `SELECT * FROM "anime" WHERE "anime"."deleted_at" IS NULL ORDER BY case when "rank" is null then 2 when "rank" = 0 then 1 else 0 end asc, "rank" asc LIMIT $1`,
 			queryArgs:        []driver.Value{1},
 			queryReturn:      []*sqlmock.Rows{sqlmock.NewRows([]string{"id"}).AddRow(1)},
 			queryError:       nil,
@@ -122,7 +122,7 @@ func (suite *testSuite) TestGet() {
 				StudioID:        4,
 				Limit:           1,
 			},
-			query: `SELECT "anime"."id","anime"."title","anime"."title_synonym","anime"."title_english","anime"."title_japanese","anime"."picture","anime"."start_day","anime"."start_month","anime"."start_year","anime"."end_day","anime"."end_month","anime"."end_year","anime"."synopsis","anime"."nsfw","anime"."type","anime"."status","anime"."episode","anime"."episode_duration","anime"."season","anime"."season_year","anime"."broadcast_day","anime"."broadcast_time","anime"."source","anime"."rating","anime"."background","anime"."mean","anime"."rank","anime"."popularity","anime"."member","anime"."voter","anime"."user_watching","anime"."user_completed","anime"."user_on_hold","anime"."user_dropped","anime"."user_planned","anime"."created_at","anime"."updated_at","anime"."deleted_at" FROM "anime" join (SELECT "anime_id" FROM "anime_genre" WHERE genre_id = $1) ag on ag.anime_id = id join (SELECT "anime_id" FROM "anime_studio" WHERE studio_id = $2) ast on ast.anime_id = id WHERE (lower(title) like lower($3) or lower(title_synonym) like lower($4) or lower(title_english) like lower($5) or lower(title_japanese) like lower($6)) AND nsfw = $7 AND type = $8 AND status = $9 AND season = $10 AND season_year = $11 AND mean >= $12 AND mean <= $13 AND start_year >= $14 AND start_year <= $15 AND "anime"."deleted_at" IS NULL ORDER BY rank = 0 nulls last, rank asc LIMIT $16`,
+			query: `SELECT "anime"."id","anime"."title","anime"."title_synonym","anime"."title_english","anime"."title_japanese","anime"."picture","anime"."start_day","anime"."start_month","anime"."start_year","anime"."end_day","anime"."end_month","anime"."end_year","anime"."synopsis","anime"."nsfw","anime"."type","anime"."status","anime"."episode","anime"."episode_duration","anime"."season","anime"."season_year","anime"."broadcast_day","anime"."broadcast_time","anime"."source","anime"."rating","anime"."background","anime"."mean","anime"."rank","anime"."popularity","anime"."member","anime"."voter","anime"."user_watching","anime"."user_completed","anime"."user_on_hold","anime"."user_dropped","anime"."user_planned","anime"."created_at","anime"."updated_at","anime"."deleted_at" FROM "anime" join (SELECT "anime_id" FROM "anime_genre" WHERE genre_id = $1) ag on ag.anime_id = id join (SELECT "anime_id" FROM "anime_studio" WHERE studio_id = $2) ast on ast.anime_id = id WHERE (lower(title) like lower($3) or lower(title_synonym) like lower($4) or lower(title_english) like lower($5) or lower(title_japanese) like lower($6)) AND nsfw = $7 AND type = $8 AND status = $9 AND season = $10 AND season_year = $11 AND mean >= $12 AND mean <= $13 AND start_year >= $14 AND start_year <= $15 AND "anime"."deleted_at" IS NULL ORDER BY case when "rank" is null then 2 when "rank" = 0 then 1 else 0 end asc, "rank" asc LIMIT $16`,
 			queryArgs: []driver.Value{
 				3,
 				4,

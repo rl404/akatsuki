@@ -162,7 +162,7 @@ func (sql *SQL) GetByID(ctx context.Context, id int64) (*entity.Anime, int, erro
 // GetByIDs to get anime by ids.
 func (sql *SQL) GetByIDs(ctx context.Context, ids []int64) ([]*entity.Anime, int, error) {
 	var a []Anime
-	if err := sql.db.WithContext(ctx).Where("id in ?", ids).Find(&a).Error; err != nil {
+	if err := sql.db.WithContext(ctx).Where("id in ?", ids).Order("title asc").Find(&a).Error; err != nil {
 		return nil, http.StatusInternalServerError, stack.Wrap(ctx, err, errors.ErrInternalDB)
 	}
 	return sql.animeToEntities(a), http.StatusOK, nil

@@ -315,7 +315,8 @@ func (sql *SQL) convertSort(sort entity.Sort) string {
 	case entity.SortStartDate:
 		return fmt.Sprintf("start_year %s, start_month %s, start_day %s", suffix, suffix, suffix)
 	case entity.SortMean, entity.SortRank, entity.SortPopularity, entity.SortMember, entity.SortVoter:
-		return fmt.Sprintf("%s = 0 nulls last, %s %s", strings.ToLower(string(sort)), strings.ToLower(string(sort)), suffix)
+		column := strings.ToLower(string(sort))
+		return fmt.Sprintf(`case when "%s" is null then 2 when "%s" = 0 then 1 else 0 end asc, "%s" %s`, column, column, column, suffix)
 	default:
 		return fmt.Sprintf("%s %s", strings.ToLower(string(sort)), suffix)
 	}

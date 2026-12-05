@@ -269,15 +269,15 @@ func (suite *animeTestSuite) TestGetAnimeByID() {
 					},
 					Related: []service.AnimeRelated{
 						{
-							ID:       5,
-							Title:    "Cowboy Bebop: Tengoku no Tobira",
-							Picture:  "https://api-cdn.myanimelist.net/images/anime/1439/93480l.jpg",
-							Relation: entity.RelationSideStory,
-						},
-						{
 							ID:       17205,
 							Title:    "Cowboy Bebop: Ein no Natsuyasumi",
 							Picture:  "https://api-cdn.myanimelist.net/images/anime/1565/127387l.jpg",
+							Relation: entity.RelationSideStory,
+						},
+						{
+							ID:       5,
+							Title:    "Cowboy Bebop: Tengoku no Tobira",
+							Picture:  "https://api-cdn.myanimelist.net/images/anime/1439/93480l.jpg",
 							Relation: entity.RelationSideStory,
 						},
 						{
