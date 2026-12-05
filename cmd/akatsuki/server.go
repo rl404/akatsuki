@@ -174,6 +174,7 @@ func server() error {
 	// Run web server.
 	httpServerChan := httpServer.Run()
 	utils.Info("http server listening at :%s", cfg.HTTP.Port)
+	defer httpServer.Close()
 
 	// Init GRPC.
 	grpcServer := grpc.New(grpc.Config{
@@ -194,6 +195,7 @@ func server() error {
 	// Run grpc server.
 	grpcServerChan := grpcServer.Run()
 	utils.Info("grpc server listening at :%s", cfg.GRPC.Port)
+	defer grpcServer.Close()
 
 	sigChan := make(chan os.Signal, 1)
 	signal.Notify(sigChan, syscall.SIGHUP, syscall.SIGINT, syscall.SIGTERM, syscall.SIGQUIT)
