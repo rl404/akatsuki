@@ -58,7 +58,7 @@ func (sql *SQL) Get(ctx context.Context, data entity.GetRequest) ([]*entity.Genr
 		Group("g.id, g.name")
 
 	if data.Name != "" {
-		query = query.Where("g.name ilike ?", "%"+data.Name+"%")
+		query = query.Where("lower(g.name) like ?", "%"+data.Name+"%")
 	}
 
 	var genres []genre

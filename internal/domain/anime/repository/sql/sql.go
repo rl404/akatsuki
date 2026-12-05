@@ -35,7 +35,7 @@ func (sql *SQL) Get(ctx context.Context, data entity.GetRequest) ([]*entity.Anim
 	query := sql.db
 
 	if data.Title != "" {
-		query = query.Where("LOWER(title) LIKE LOWER(?) or LOWER(title_synonym) LIKE LOWER(?) or LOWER(title_english) LIKE LOWER(?) or LOWER(title_japanese) LIKE LOWER(?)", "%"+data.Title+"%", "%"+data.Title+"%", "%"+data.Title+"%", "%"+data.Title+"%")
+		query = query.Where("lower(title) like lower(?) or lower(title_synonym) like lower(?) or lower(title_english) like lower(?) or lower(title_japanese) like lower(?)", "%"+data.Title+"%", "%"+data.Title+"%", "%"+data.Title+"%", "%"+data.Title+"%")
 	}
 
 	if data.NSFW != nil {
