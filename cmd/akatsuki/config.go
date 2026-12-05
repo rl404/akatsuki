@@ -184,7 +184,7 @@ func newDB(cfg dbConfig) (*gorm.DB, error) {
 	// Set basic config.
 	tmp.SetMaxIdleConns(cfg.MaxConnIdle)
 	tmp.SetMaxOpenConns(cfg.MaxConnOpen)
-	tmp.SetConnMaxLifetime(time.Duration(cfg.MaxConnLifetime) * time.Second)
+	tmp.SetConnMaxLifetime(cfg.MaxConnLifetime)
 
 	db.Use(database.NewGORM(cfg.Address, cfg.Name))
 
