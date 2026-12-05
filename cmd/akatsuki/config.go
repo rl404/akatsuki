@@ -192,10 +192,10 @@ func newDB(cfg dbConfig) (*gorm.DB, error) {
 }
 
 func generateGoogleServiceAccountJSON(filename, value string) (string, error) {
-	if err := os.MkdirAll("configs", 0755); err != nil {
+	if err := os.MkdirAll("configs", 0700); err != nil {
 		return "", err
 	}
-	if err := os.WriteFile(filename, []byte(value), 0644); err != nil {
+	if err := os.WriteFile(filename, []byte(value), 0600); err != nil {
 		return "", err
 	}
 	return filename, nil
