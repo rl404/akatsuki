@@ -360,7 +360,7 @@ func (sql *SQL) DeleteByID(ctx context.Context, id int64) (int, error) {
 // GetHistories to get histories.
 func (sql *SQL) GetHistories(ctx context.Context, data entity.GetHistoriesRequest) ([]entity.History, int, error) {
 	selects := []string{
-		"avg(mean) as mean",
+		"round(avg(mean),2) as mean",
 		"floor(avg(rank)) as rank",
 		"floor(avg(popularity)) as popularity",
 		"floor(avg(member)) as member",

@@ -51,7 +51,7 @@ type studio struct {
 // Get to get list.
 func (sql *SQL) Get(ctx context.Context, data entity.GetRequest) ([]*entity.Studio, int, int, error) {
 	query := sql.db.
-		Select("g.id, g.name, count(*) as count, avg(nullif(a.mean, 0)) as mean, sum(a.member) as member").
+		Select("g.id, g.name, count(*) as count, round(avg(nullif(a.mean, 0)),2) as mean, sum(a.member) as member").
 		Table("studio as g").
 		Joins("left join anime_studio ag on ag.studio_id = g.id").
 		Joins("left join anime a on a.id = ag.anime_id").
@@ -89,7 +89,7 @@ func (sql *SQL) Get(ctx context.Context, data entity.GetRequest) ([]*entity.Stud
 func (sql *SQL) GetByID(ctx context.Context, id int64) (*entity.Studio, int, error) {
 	var studio studio
 	if err := sql.db.
-		Select("g.id, g.name, count(*) as count, avg(nullif(a.mean, 0)) as mean, sum(a.member) as member").
+		Select("g.id, g.name, count(*) as count, round(avg(nullif(a.mean, 0)),2) as mean, sum(a.member) as member").
 		Table("studio as g").
 		Joins("left join anime_studio ag on ag.studio_id = g.id").
 		Joins("left join anime a on a.id = ag.anime_id").
@@ -115,7 +115,7 @@ func (sql *SQL) GetByID(ctx context.Context, id int64) (*entity.Studio, int, err
 // GetHistories to get histories.
 func (sql *SQL) GetHistories(ctx context.Context, data entity.GetHistoriesRequest) ([]entity.History, int, error) {
 	selects := []string{
-		"avg(a.mean) as mean",
+		"round(avg(a.mean),2) as mean",
 		"floor(avg(nullif(a.rank, 0))) as rank",
 		"floor(avg(nullif(a.popularity, 0))) as popularity",
 		"sum(a.member) as member",
