@@ -375,23 +375,23 @@ func (sql *SQL) GetHistories(ctx context.Context, data entity.GetHistoriesReques
 	query := sql.db.WithContext(ctx).Model(&animeStatsHistory{}).Where("anime_id = ?", data.AnimeID)
 
 	if data.StartDate != nil {
-		query.Where("created_at >= ?", data.StartDate)
+		query = query.Where("created_at >= ?", data.StartDate)
 	}
 
 	if data.EndDate != nil {
-		query.Where("created_at <= ?", data.EndDate)
+		query = query.Where("created_at <= ?", data.EndDate)
 	}
 
 	switch data.Group {
 	case entity.Yearly:
 		selects = append(selects, "EXTRACT(YEAR FROM created_at) as year")
-		query.Group("EXTRACT(YEAR FROM created_at)").Order("year asc")
+		query = query.Group("EXTRACT(YEAR FROM created_at)").Order("year asc")
 	case entity.Monthly:
 		selects = append(selects, "EXTRACT(YEAR FROM created_at) as year, EXTRACT(MONTH FROM created_at) as month")
-		query.Group("EXTRACT(YEAR FROM created_at), EXTRACT(MONTH FROM created_at)").Order("year asc, month asc")
+		query = query.Group("EXTRACT(YEAR FROM created_at), EXTRACT(MONTH FROM created_at)").Order("year asc, month asc")
 	case entity.Weekly:
 		selects = append(selects, "EXTRACT(YEAR FROM created_at) as year, EXTRACT(MONTH FROM created_at) as month, FLOOR((EXTRACT(DAY FROM created_at) - 1) / 7) + 1 as week")
-		query.Group("EXTRACT(YEAR FROM created_at), EXTRACT(MONTH FROM created_at), FLOOR((EXTRACT(DAY FROM created_at) - 1) / 7) + 1").Order("year asc, month asc, week asc")
+		query = query.Group("EXTRACT(YEAR FROM created_at), EXTRACT(MONTH FROM created_at), FLOOR((EXTRACT(DAY FROM created_at) - 1) / 7) + 1").Order("year asc, month asc, week asc")
 	}
 
 	var histories []animeStatsHistory

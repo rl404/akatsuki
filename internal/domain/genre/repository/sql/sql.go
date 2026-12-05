@@ -129,21 +129,21 @@ func (sql *SQL) GetHistories(ctx context.Context, data entity.GetHistoriesReques
 		Where("ag.genre_id = ?", data.GenreID)
 
 	if data.StartYear > 0 {
-		query.Where("a.start_year >= ?", data.StartYear)
+		query = query.Where("a.start_year >= ?", data.StartYear)
 	}
 
 	if data.EndYear > 0 {
-		query.Where("a.start_year <= ?", data.EndYear)
+		query = query.Where("a.start_year <= ?", data.EndYear)
 	}
 
 	switch data.Group {
 	case entity.Yearly:
 		selects = append(selects, "a.start_year as year")
-		query.Group("a.start_year").Order("a.start_year asc")
+		query = query.Group("a.start_year").Order("a.start_year asc")
 	case entity.Monthly:
 		selects = append(selects, "a.start_year as year, a.start_month as month")
 		query.Where("a.start_month != 0")
-		query.Group("a.start_year, a.start_month").Order("a.start_year asc, a.start_month asc")
+		query = query.Group("a.start_year, a.start_month").Order("a.start_year asc, a.start_month asc")
 	}
 
 	var histories []genreHistory
