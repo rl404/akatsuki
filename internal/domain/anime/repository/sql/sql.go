@@ -18,6 +18,7 @@ type SQL struct {
 	finishedAge  time.Duration
 	releasingAge time.Duration
 	notYetAge    time.Duration
+	TimeNow      func() time.Time
 }
 
 // New to create new anime database.
@@ -27,6 +28,7 @@ func New(db *gorm.DB, finishedAge, releasingAge, notYetAge int) *SQL {
 		finishedAge:  time.Duration(finishedAge) * 24 * time.Hour,
 		releasingAge: time.Duration(releasingAge) * 24 * time.Hour,
 		notYetAge:    time.Duration(notYetAge) * 24 * time.Hour,
+		TimeNow:      time.Now,
 	}
 }
 
@@ -255,9 +257,9 @@ func (sql *SQL) Update(ctx context.Context, data entity.Anime) (int, error) {
 func (sql *SQL) IsOld(ctx context.Context, id int64) (bool, int, error) {
 	res := sql.db.WithContext(ctx).
 		Where("id = ? and ((status = ? and updated_at >= ?) or (status = ? and updated_at >= ?) or (status = ? and updated_at >= ?))", id,
-			entity.StatusFinished, time.Now().Add(-sql.finishedAge),
-			entity.StatusReleasing, time.Now().Add(-sql.releasingAge),
-			entity.StatusNotYet, time.Now().Add(-sql.notYetAge)).
+			entity.StatusFinished, sql.TimeNow().Add(-sql.finishedAge),
+			entity.StatusReleasing, sql.TimeNow().Add(-sql.releasingAge),
+			entity.StatusNotYet, sql.TimeNow().Add(-sql.notYetAge)).
 		Limit(1).
 		Find(&[]Anime{})
 
@@ -270,7 +272,7 @@ func (sql *SQL) IsOld(ctx context.Context, id int64) (bool, int, error) {
 
 func (sql *SQL) getOldIDs(ctx context.Context, status entity.Status, age time.Duration) ([]int64, int, error) {
 	var ids []int64
-	if err := sql.db.WithContext(ctx).Model(&Anime{}).Where("status = ? and updated_at <= ?", status, time.Now().Add(-age)).Pluck("id", &ids).Error; err != nil {
+	if err := sql.db.WithContext(ctx).Model(&Anime{}).Where("status = ? and updated_at <= ?", status, sql.TimeNow().Add(-age)).Pluck("id", &ids).Error; err != nil {
 		return nil, http.StatusInternalServerError, stack.Wrap(ctx, err, errors.ErrInternalDB)
 	}
 	return ids, http.StatusOK, nil

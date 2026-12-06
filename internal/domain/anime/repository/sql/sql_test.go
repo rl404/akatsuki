@@ -1209,3 +1209,81 @@ func (suite *testSuite) TestUpdate() {
 		})
 	}
 }
+
+func (suite *testSuite) TestIsOld() {
+	ctx := context.Background()
+	errDummy := _errors.New("dummy error")
+	now := time.Now()
+
+	timeNow := func() time.Time {
+		return now
+	}
+
+	finishedAge := now.Add(-1 * 24 * time.Hour)
+	releasingAge := now.Add(-2 * 24 * time.Hour)
+	notYetAge := now.Add(-3 * 24 * time.Hour)
+
+	tests := []struct {
+		name           string
+		id             int64
+		query          string
+		queryArgs      []driver.Value
+		queryReturn    []*sqlmock.Rows
+		queryError     error
+		expectedResult bool
+		expectedCode   int
+		expectedError  error
+	}{
+		{
+			name:           "error",
+			id:             1,
+			query:          `SELECT * FROM "anime" WHERE (id = $1 and ((status = $2 and updated_at >= $3) or (status = $4 and updated_at >= $5) or (status = $6 and updated_at >= $7))) AND "anime"."deleted_at" IS NULL LIMIT $8`,
+			queryArgs:      []driver.Value{1, "FINISHED", finishedAge, "RELEASING", releasingAge, "NOT_YET", notYetAge, 1},
+			queryReturn:    []*sqlmock.Rows{},
+			queryError:     errDummy,
+			expectedResult: true,
+			expectedCode:   http.StatusInternalServerError,
+			expectedError:  errors.ErrInternalDB,
+		},
+		{
+			name:           "ok old",
+			id:             1,
+			query:          `SELECT * FROM "anime" WHERE (id = $1 and ((status = $2 and updated_at >= $3) or (status = $4 and updated_at >= $5) or (status = $6 and updated_at >= $7))) AND "anime"."deleted_at" IS NULL LIMIT $8`,
+			queryArgs:      []driver.Value{1, "FINISHED", finishedAge, "RELEASING", releasingAge, "NOT_YET", notYetAge, 1},
+			queryReturn:    []*sqlmock.Rows{sqlmock.NewRows([]string{"id"})},
+			queryError:     nil,
+			expectedResult: true,
+			expectedCode:   http.StatusOK,
+			expectedError:  nil,
+		},
+		{
+			name:           "ok not old",
+			id:             1,
+			query:          `SELECT * FROM "anime" WHERE (id = $1 and ((status = $2 and updated_at >= $3) or (status = $4 and updated_at >= $5) or (status = $6 and updated_at >= $7))) AND "anime"."deleted_at" IS NULL LIMIT $8`,
+			queryArgs:      []driver.Value{1, "FINISHED", finishedAge, "RELEASING", releasingAge, "NOT_YET", notYetAge, 1},
+			queryReturn:    []*sqlmock.Rows{sqlmock.NewRows([]string{"id"}).AddRow(1)},
+			queryError:     nil,
+			expectedResult: false,
+			expectedCode:   http.StatusOK,
+			expectedError:  nil,
+		},
+	}
+
+	for _, test := range tests {
+		suite.Run(test.name, func() {
+			suite.dbMock.ExpectQuery(regexp.QuoteMeta(test.query)).
+				WithArgs(test.queryArgs...).
+				WillReturnRows(test.queryReturn...).
+				WillReturnError(test.queryError)
+
+			sql := sql.New(suite.db, 1, 2, 3)
+			sql.TimeNow = timeNow
+
+			res, code, err := sql.IsOld(ctx, test.id)
+			suite.Equal(test.expectedResult, res)
+			suite.Equal(test.expectedCode, code)
+			suite.ErrorIs(test.expectedError, err)
+			suite.Nil(suite.dbMock.ExpectationsWereMet())
+		})
+	}
+}
