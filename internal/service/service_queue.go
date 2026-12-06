@@ -47,7 +47,7 @@ func (s *service) QueueOldFinishedAnime(ctx context.Context, limit int) (int, in
 func (s *service) QueueOldNotYetAnime(ctx context.Context, limit int) (int, int, error) {
 	var cnt int
 
-	ids, code, err := s.anime.GetOldFinishedIDs(ctx)
+	ids, code, err := s.anime.GetOldNotYetIDs(ctx)
 	if err != nil {
 		return cnt, code, stack.Wrap(ctx, err)
 	}

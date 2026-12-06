@@ -51,14 +51,14 @@ type genre struct {
 // Get to get list.
 func (sql *SQL) Get(ctx context.Context, data entity.GetRequest) ([]*entity.Genre, int, int, error) {
 	query := sql.db.
-		Select("g.id, g.name, count(*) as count, avg(nullif(a.mean, 0)) as mean, sum(a.member) as member").
+		Select("g.id, g.name, count(*) as count, round(avg(nullif(a.mean, 0)),2) as mean, sum(a.member) as member").
 		Table("genre as g").
 		Joins("left join anime_genre ag on ag.genre_id = g.id").
 		Joins("left join anime a on a.id = ag.anime_id").
 		Group("g.id, g.name")
 
 	if data.Name != "" {
-		query = query.Where("g.name ilike ?", "%"+data.Name+"%")
+		query = query.Where("lower(g.name) like ?", "%"+data.Name+"%")
 	}
 
 	var genres []genre
@@ -89,7 +89,7 @@ func (sql *SQL) Get(ctx context.Context, data entity.GetRequest) ([]*entity.Genr
 func (sql *SQL) GetByID(ctx context.Context, id int64) (*entity.Genre, int, error) {
 	var genre genre
 	if err := sql.db.
-		Select("g.id, g.name, count(*) as count, avg(nullif(a.mean, 0)) as mean, sum(a.member) as member").
+		Select("g.id, g.name, count(*) as count, round(avg(nullif(a.mean, 0)),2) as mean, sum(a.member) as member").
 		Table("genre as g").
 		Joins("left join anime_genre ag on ag.genre_id = g.id").
 		Joins("left join anime a on a.id = ag.anime_id").
@@ -115,7 +115,7 @@ func (sql *SQL) GetByID(ctx context.Context, id int64) (*entity.Genre, int, erro
 // GetHistories to get histories.
 func (sql *SQL) GetHistories(ctx context.Context, data entity.GetHistoriesRequest) ([]entity.History, int, error) {
 	selects := []string{
-		"avg(a.mean) as mean",
+		"round(avg(nullif(a.mean, 0)),2) as mean",
 		"floor(avg(nullif(a.rank, 0))) as rank",
 		"floor(avg(nullif(a.popularity, 0))) as popularity",
 		"sum(a.member) as member",
@@ -129,21 +129,21 @@ func (sql *SQL) GetHistories(ctx context.Context, data entity.GetHistoriesReques
 		Where("ag.genre_id = ?", data.GenreID)
 
 	if data.StartYear > 0 {
-		query.Where("a.start_year >= ?", data.StartYear)
+		query = query.Where("a.start_year >= ?", data.StartYear)
 	}
 
 	if data.EndYear > 0 {
-		query.Where("a.start_year <= ?", data.EndYear)
+		query = query.Where("a.start_year <= ?", data.EndYear)
 	}
 
 	switch data.Group {
 	case entity.Yearly:
 		selects = append(selects, "a.start_year as year")
-		query.Group("a.start_year").Order("a.start_year asc")
+		query = query.Group("a.start_year").Order("a.start_year asc")
 	case entity.Monthly:
 		selects = append(selects, "a.start_year as year, a.start_month as month")
-		query.Where("a.start_month != 0")
-		query.Group("a.start_year, a.start_month").Order("a.start_year asc, a.start_month asc")
+		query = query.Where("a.start_month != 0")
+		query = query.Group("a.start_year, a.start_month").Order("a.start_year asc, a.start_month asc")
 	}
 
 	var histories []genreHistory

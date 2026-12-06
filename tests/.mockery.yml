@@ -1,0 +1,42 @@
+all: false
+dir: tests/mocks
+filename: "{{.InterfaceName}}.go"
+pkgname: mocks
+structname: "{{.InterfaceName}}"
+template: testify
+packages:
+  github.com/rl404/akatsuki/internal/service:
+    interfaces:
+      Service:
+        config:
+          dir: tests/mocks/service
+  github.com/rl404/akatsuki/internal/domain/anime/repository:
+    interfaces:
+      Repository:
+        config:
+          dir: tests/mocks/domain/anime
+  github.com/rl404/akatsuki/internal/domain/empty_id/repository:
+    interfaces:
+      Repository:
+        config:
+          dir: tests/mocks/domain/empty_id
+  github.com/rl404/akatsuki/internal/domain/genre/repository:
+    interfaces:
+      Repository:
+        config:
+          dir: tests/mocks/domain/genre
+  github.com/rl404/akatsuki/internal/domain/publisher/repository:
+    interfaces:
+      Repository:
+        config:
+          dir: tests/mocks/domain/publisher
+  github.com/rl404/akatsuki/internal/domain/studio/repository:
+    interfaces:
+      Repository:
+        config:
+          dir: tests/mocks/domain/studio
+  github.com/rl404/fairy/cache:
+    interfaces:
+      Cacher:
+        config:
+          dir: tests/mocks/cacher

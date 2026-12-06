@@ -32,7 +32,7 @@ func (sql *SQL) Get(ctx context.Context, data entity.GetUserAnimeRequest) ([]*en
 	query := sql.db.WithContext(ctx).Model(&UserAnime{})
 
 	if data.Username != "" {
-		query.Where("username = ?", data.Username)
+		query = query.Where("username = ?", data.Username)
 	}
 
 	if err := query.Limit(data.Limit).Offset((data.Page - 1) * data.Limit).Find(&a).Error; err != nil {

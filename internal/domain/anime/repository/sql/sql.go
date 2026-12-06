@@ -18,6 +18,7 @@ type SQL struct {
 	finishedAge  time.Duration
 	releasingAge time.Duration
 	notYetAge    time.Duration
+	TimeNow      func() time.Time
 }
 
 // New to create new anime database.
@@ -27,6 +28,7 @@ func New(db *gorm.DB, finishedAge, releasingAge, notYetAge int) *SQL {
 		finishedAge:  time.Duration(finishedAge) * 24 * time.Hour,
 		releasingAge: time.Duration(releasingAge) * 24 * time.Hour,
 		notYetAge:    time.Duration(notYetAge) * 24 * time.Hour,
+		TimeNow:      time.Now,
 	}
 }
 
@@ -35,7 +37,7 @@ func (sql *SQL) Get(ctx context.Context, data entity.GetRequest) ([]*entity.Anim
 	query := sql.db
 
 	if data.Title != "" {
-		query = query.Where("title ilike ? or title_synonym ilike ? or title_english ilike ? or title_japanese ilike ?", "%"+data.Title+"%", "%"+data.Title+"%", "%"+data.Title+"%", "%"+data.Title+"%")
+		query = query.Where("lower(title) like lower(?) or lower(title_synonym) like lower(?) or lower(title_english) like lower(?) or lower(title_japanese) like lower(?)", "%"+data.Title+"%", "%"+data.Title+"%", "%"+data.Title+"%", "%"+data.Title+"%")
 	}
 
 	if data.NSFW != nil {
@@ -162,7 +164,7 @@ func (sql *SQL) GetByID(ctx context.Context, id int64) (*entity.Anime, int, erro
 // GetByIDs to get anime by ids.
 func (sql *SQL) GetByIDs(ctx context.Context, ids []int64) ([]*entity.Anime, int, error) {
 	var a []Anime
-	if err := sql.db.WithContext(ctx).Where("id in ?", ids).Find(&a).Error; err != nil {
+	if err := sql.db.WithContext(ctx).Where("id in ?", ids).Order("title asc").Find(&a).Error; err != nil {
 		return nil, http.StatusInternalServerError, stack.Wrap(ctx, err, errors.ErrInternalDB)
 	}
 	return sql.animeToEntities(a), http.StatusOK, nil
@@ -255,9 +257,9 @@ func (sql *SQL) Update(ctx context.Context, data entity.Anime) (int, error) {
 func (sql *SQL) IsOld(ctx context.Context, id int64) (bool, int, error) {
 	res := sql.db.WithContext(ctx).
 		Where("id = ? and ((status = ? and updated_at >= ?) or (status = ? and updated_at >= ?) or (status = ? and updated_at >= ?))", id,
-			entity.StatusFinished, time.Now().Add(-sql.finishedAge),
-			entity.StatusReleasing, time.Now().Add(-sql.releasingAge),
-			entity.StatusNotYet, time.Now().Add(-sql.notYetAge)).
+			entity.StatusFinished, sql.TimeNow().Add(-sql.finishedAge),
+			entity.StatusReleasing, sql.TimeNow().Add(-sql.releasingAge),
+			entity.StatusNotYet, sql.TimeNow().Add(-sql.notYetAge)).
 		Limit(1).
 		Find(&[]Anime{})
 
@@ -270,7 +272,7 @@ func (sql *SQL) IsOld(ctx context.Context, id int64) (bool, int, error) {
 
 func (sql *SQL) getOldIDs(ctx context.Context, status entity.Status, age time.Duration) ([]int64, int, error) {
 	var ids []int64
-	if err := sql.db.WithContext(ctx).Model(&Anime{}).Where("status = ? and updated_at <= ?", status, time.Now().Add(-age)).Pluck("id", &ids).Error; err != nil {
+	if err := sql.db.WithContext(ctx).Model(&Anime{}).Where("status = ? and updated_at <= ?", status, sql.TimeNow().Add(-age)).Pluck("id", &ids).Error; err != nil {
 		return nil, http.StatusInternalServerError, stack.Wrap(ctx, err, errors.ErrInternalDB)
 	}
 	return ids, http.StatusOK, nil
@@ -360,7 +362,7 @@ func (sql *SQL) DeleteByID(ctx context.Context, id int64) (int, error) {
 // GetHistories to get histories.
 func (sql *SQL) GetHistories(ctx context.Context, data entity.GetHistoriesRequest) ([]entity.History, int, error) {
 	selects := []string{
-		"avg(mean) as mean",
+		"round(avg(mean),2) as mean",
 		"floor(avg(rank)) as rank",
 		"floor(avg(popularity)) as popularity",
 		"floor(avg(member)) as member",
@@ -375,23 +377,23 @@ func (sql *SQL) GetHistories(ctx context.Context, data entity.GetHistoriesReques
 	query := sql.db.WithContext(ctx).Model(&animeStatsHistory{}).Where("anime_id = ?", data.AnimeID)
 
 	if data.StartDate != nil {
-		query.Where("created_at >= ?", data.StartDate)
+		query = query.Where("created_at >= ?", data.StartDate)
 	}
 
 	if data.EndDate != nil {
-		query.Where("created_at <= ?", data.EndDate)
+		query = query.Where("created_at <= ?", data.EndDate)
 	}
 
 	switch data.Group {
 	case entity.Yearly:
-		selects = append(selects, "date_part('year',created_at) as year")
-		query.Group("date_part('year',created_at)").Order("year asc")
+		selects = append(selects, "EXTRACT(YEAR FROM created_at) as year")
+		query = query.Group("EXTRACT(YEAR FROM created_at)").Order("year asc")
 	case entity.Monthly:
-		selects = append(selects, "date_part('year',created_at) as year, date_part('month',created_at) as month")
-		query.Group("date_part('year',created_at), date_part('month',created_at)").Order("year asc, month asc")
+		selects = append(selects, "EXTRACT(YEAR FROM created_at) as year, EXTRACT(MONTH FROM created_at) as month")
+		query = query.Group("EXTRACT(YEAR FROM created_at), EXTRACT(MONTH FROM created_at)").Order("year asc, month asc")
 	case entity.Weekly:
-		selects = append(selects, "date_part('year',created_at) as year, date_part('month',created_at) as month, to_char(created_at,'W') as week")
-		query.Group("date_part('year',created_at), date_part('month',created_at), to_char(created_at,'W')").Order("year asc, month asc, week asc")
+		selects = append(selects, "EXTRACT(YEAR FROM created_at) as year, EXTRACT(MONTH FROM created_at) as month, FLOOR((EXTRACT(DAY FROM created_at) - 1) / 7) + 1 as week")
+		query = query.Group("EXTRACT(YEAR FROM created_at), EXTRACT(MONTH FROM created_at), FLOOR((EXTRACT(DAY FROM created_at) - 1) / 7) + 1").Order("year asc, month asc, week asc")
 	}
 
 	var histories []animeStatsHistory

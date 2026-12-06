@@ -1,0 +1,10 @@
+services:
+  akatsuki-mock:
+    container_name: akatsuki-mock
+    image: vektra/mockery:v3.9.2
+    working_dir: /akatsuki
+    command: --config tests/.mockery.yml
+    volumes:
+      - ../:/akatsuki
+    profiles:
+      - mock
