@@ -4,6 +4,7 @@ GO ?= go
 # Tool versions.
 GCL_VERSION  := v2.15.0
 SWAG_VERSION := v1.16.4
+MOCK_VERSION := v3.9.2
 
 # Test coverage output.
 COVER_OUT := cover.out
@@ -13,7 +14,7 @@ CMD_PATH    := ./cmd/akatsuki
 BINARY_NAME := akatsuki
 BINARY_PATH := $(CMD_PATH)/$(BINARY_NAME)
 
-.PHONY: fmt clean lint swagger grpc test install-linter install-swagger install-grpc \
+.PHONY: fmt clean lint swagger mock grpc test install-linter install-swagger install-mock install-grpc \
 	build api migrate consumer cron-update cron-fill
 
 ##@ Tools
@@ -30,6 +31,9 @@ lint: fmt ## Lint go source code.
 
 swagger: ## Generate swagger docs.
 	@swag init -g $(CMD_PATH)/main.go -o ./docs
+
+mock: ## Generate mocks.
+	@mockery --config tests/.mockery.yml
 
 grpc: ## Generate grpc proto buf.
 	@protoc \
@@ -48,6 +52,9 @@ install-linter: ## Install golangci-lint.
 
 install-swagger: ## Install swag.
 	@$(GO) install github.com/swaggo/swag/cmd/swag@$(SWAG_VERSION)
+
+install-mock: ## Install mockery.
+	@$(GO) install github.com/vektra/mockery/v3@$(MOCK_VERSION)
 
 install-grpc: ## Install protoc.
 	@echo "please go to https://grpc.io/docs/languages/go/quickstart/"

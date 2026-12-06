@@ -4,7 +4,7 @@ COMPOSE ?= docker compose
 # Compose files helper.
 compose = $(COMPOSE) -f deployment/compose.$(1).yml -p akatsuki-$(2)
 
-.PHONY: docker-lint docker-test docker-build docker-migrate \
+.PHONY: docker-lint docker-swagger docker-mock docker-test docker-build docker-migrate \
 	docker-api docker-consumer docker-cron-update docker-cron-fill docker-stop
 
 ##@ Docker Tools
@@ -12,6 +12,14 @@ compose = $(COMPOSE) -f deployment/compose.$(1).yml -p akatsuki-$(2)
 docker-lint: ## Run linter in docker.
 	@$(call compose,lint,lint) --profile lint up
 	@$(call compose,lint,lint) --profile lint rm -f
+
+docker-swagger: ## Run swag in docker.
+	@$(call compose,swagger,swagger) --profile swagger up
+	@$(call compose,swagger,swagger) --profile swagger rm -f
+
+docker-mock: ## Run mockery in docker.
+	@$(call compose,mock,mock) --profile mock up
+	@$(call compose,mock,mock) --profile mock rm -f
 
 docker-test: ## Run test in docker.
 	@$(call compose,test,test) --profile test up

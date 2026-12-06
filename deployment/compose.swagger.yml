@@ -1,0 +1,10 @@
+services:
+  akatsuki-swagger:
+    container_name: akatsuki-swagger
+    image: ghcr.io/swaggo/swag:v1.16.4
+    working_dir: /akatsuki
+    command: init -g ./cmd/akatsuki/main.go -o ./docs
+    volumes:
+      - ../:/akatsuki
+    profiles:
+      - swagger
