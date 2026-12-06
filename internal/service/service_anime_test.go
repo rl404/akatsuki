@@ -4,41 +4,15 @@ import (
 	"context"
 	_errors "errors"
 	"net/http"
-	"testing"
 
 	"github.com/rl404/akatsuki/internal/domain/anime/entity"
 	entityGenre "github.com/rl404/akatsuki/internal/domain/genre/entity"
 	entityStudio "github.com/rl404/akatsuki/internal/domain/studio/entity"
 	"github.com/rl404/akatsuki/internal/errors"
 	"github.com/rl404/akatsuki/internal/service"
-	mockAnime "github.com/rl404/akatsuki/tests/mocks/domain/anime"
-	mockEmptyID "github.com/rl404/akatsuki/tests/mocks/domain/empty_id"
-	mockGenre "github.com/rl404/akatsuki/tests/mocks/domain/genre"
-	mockPublisher "github.com/rl404/akatsuki/tests/mocks/domain/publisher"
-	mockStudio "github.com/rl404/akatsuki/tests/mocks/domain/studio"
-	"github.com/stretchr/testify/suite"
 )
 
-type animeTestSuite struct {
-	suite.Suite
-	animeMock     *mockAnime.Repository
-	emptyIDMock   *mockEmptyID.Repository
-	genreMock     *mockGenre.Repository
-	studioMock    *mockStudio.Repository
-	publisherMock *mockPublisher.Repository
-}
-
-func TestAnime(t *testing.T) {
-	suite.Run(t, &animeTestSuite{
-		animeMock:     new(mockAnime.Repository),
-		emptyIDMock:   new(mockEmptyID.Repository),
-		genreMock:     new(mockGenre.Repository),
-		studioMock:    new(mockStudio.Repository),
-		publisherMock: new(mockPublisher.Repository),
-	})
-}
-
-func (suite *animeTestSuite) TestGetAnime() {
+func (suite *testSuite) TestGetAnime() {
 	ctx := context.Background()
 	errDummy := _errors.New("dummy error")
 
@@ -107,7 +81,7 @@ func (suite *animeTestSuite) TestGetAnime() {
 	}
 }
 
-func (suite *animeTestSuite) TestGetAnimeByID() {
+func (suite *testSuite) TestGetAnimeByID() {
 	ctx := context.Background()
 	errDummy := _errors.New("dummy error")
 
