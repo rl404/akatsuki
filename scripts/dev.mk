@@ -14,7 +14,7 @@ CMD_PATH    := ./cmd/akatsuki
 BINARY_NAME := akatsuki
 BINARY_PATH := $(CMD_PATH)/$(BINARY_NAME)
 
-.PHONY: fmt clean lint swagger mock grpc test install-linter install-swagger install-mock install-grpc \
+.PHONY: fmt clean lint swagger mock grpc test test-full install-linter install-swagger install-mock install-grpc \
 	build api migrate consumer cron-update cron-fill
 
 ##@ Tools
@@ -42,8 +42,13 @@ grpc: ## Generate grpc proto buf.
 		--go-grpc_out=. \
 		--go-grpc_opt=paths=source_relative api/*.proto
 
-test: ## Run test.
+test: ## Run short test.
 	@$(GO) test -v -cover -race -timeout=1m -coverprofile=$(COVER_OUT) ./...
+	@$(GO) tool cover -func=$(COVER_OUT)
+	@rm -f $(COVER_OUT)
+
+test-full: ## Run full test.
+	@$(GO) test -v -cover -race -timeout=1m -coverprofile=$(COVER_OUT) -tags=integration ./...
 	@$(GO) tool cover -func=$(COVER_OUT)
 	@rm -f $(COVER_OUT)
 

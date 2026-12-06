@@ -4,7 +4,6 @@ services:
     image: golang:1.27.4
     working_dir: /akatsuki
     command: make test
-    network_mode: host
     volumes:
       - ../:/akatsuki
     profiles:
