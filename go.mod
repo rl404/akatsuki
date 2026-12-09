@@ -7,7 +7,7 @@ require (
 	github.com/go-chi/chi/v5 v5.5.0
 	github.com/joho/godotenv v1.5.1
 	github.com/kelseyhightower/envconfig v1.4.0
-	github.com/newrelic/go-agent/v3 v3.45.0
+	github.com/newrelic/go-agent/v3 v3.46.0
 	github.com/rl404/fairy v0.27.1
 	github.com/rl404/nagato v0.4.3
 	github.com/spf13/cobra v1.10.2
