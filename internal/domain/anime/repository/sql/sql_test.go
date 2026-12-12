@@ -13,7 +13,6 @@ import (
 	"github.com/rl404/akatsuki/internal/domain/anime/entity"
 	"github.com/rl404/akatsuki/internal/domain/anime/repository/sql"
 	"github.com/rl404/akatsuki/internal/errors"
-	"github.com/stretchr/testify/require"
 	"github.com/stretchr/testify/suite"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
@@ -72,8 +71,8 @@ func (suite *testSuite) SetupSuite() {
 
 func (suite *testSuite) TearDownSuite() {
 	db, err := suite.db.DB()
-	require.Nil(suite.T(), err)
-	db.Close()
+	suite.Require().Nil(err)
+	suite.Require().Nil(db.Close())
 }
 
 func (suite *testSuite) TestGet() {
