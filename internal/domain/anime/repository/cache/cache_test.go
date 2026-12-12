@@ -15,17 +15,23 @@ import (
 	"github.com/stretchr/testify/suite"
 )
 
+var errDummy = _errors.New("dummy error")
+
 type testSuite struct {
 	suite.Suite
 	cacherMock *mockCacher.Cacher
 	repoMock   *mockRepository.Repository
+	cache      *cache.Cache
 }
 
 func TestCache(t *testing.T) {
-	suite.Run(t, &testSuite{
-		cacherMock: new(mockCacher.Cacher),
-		repoMock:   new(mockRepository.Repository),
-	})
+	suite.Run(t, new(testSuite))
+}
+
+func (suite *testSuite) SetupSuite() {
+	suite.cacherMock = new(mockCacher.Cacher)
+	suite.repoMock = new(mockRepository.Repository)
+	suite.cache = cache.New(suite.cacherMock, suite.repoMock)
 }
 
 func (suite *testSuite) TestGet() {
@@ -37,11 +43,9 @@ func (suite *testSuite) TestGet() {
 
 	suite.repoMock.On("Get", ctx, request).Return([]*entity.Anime{{
 		ID: 2,
-	}}, 1, http.StatusOK, nil)
+	}}, 1, http.StatusOK, nil).Once()
 
-	c := cache.New(suite.cacherMock, suite.repoMock)
-
-	anime, total, code, err := c.Get(ctx, request)
+	anime, total, code, err := suite.cache.Get(ctx, request)
 	suite.Equal(int64(2), anime[0].ID)
 	suite.Equal(1, total)
 	suite.Equal(http.StatusOK, code)
@@ -53,7 +57,6 @@ func (suite *testSuite) TestGetByID() {
 
 	var emptyAnime *entity.Anime
 	key := utils.GetKey("anime", 1)
-	errDummy := _errors.New("dummy error")
 	anime := entity.Anime{ID: 1}
 
 	tests := []struct {
@@ -143,9 +146,7 @@ func (suite *testSuite) TestGetByID() {
 				suite.cacherMock.On("Set", test.cacherSetParams...).Return(test.cacherSetReturn).Once()
 			}
 
-			c := cache.New(suite.cacherMock, suite.repoMock)
-
-			anime, code, err := c.GetByID(ctx, test.id)
+			anime, code, err := suite.cache.GetByID(ctx, test.id)
 			suite.Equal(test.expectedReturn, anime)
 			suite.Equal(test.expectedCode, code)
 			suite.ErrorIs(test.expectedError, err)
@@ -161,11 +162,9 @@ func (suite *testSuite) TestGetByIDs() {
 
 	suite.repoMock.On("GetByIDs", ctx, request).Return([]*entity.Anime{{
 		ID: 2,
-	}}, http.StatusOK, nil)
+	}}, http.StatusOK, nil).Once()
 
-	c := cache.New(suite.cacherMock, suite.repoMock)
-
-	anime, code, err := c.GetByIDs(ctx, request)
+	anime, code, err := suite.cache.GetByIDs(ctx, request)
 	suite.Equal(int64(2), anime[0].ID)
 	suite.Equal(http.StatusOK, code)
 	suite.Nil(err)
@@ -176,7 +175,6 @@ func (suite *testSuite) TestUpdate() {
 
 	anime := entity.Anime{ID: 1}
 	key := utils.GetKey("anime", 1)
-	errDummy := _errors.New("dummy error")
 
 	tests := []struct {
 		name          string
@@ -235,9 +233,7 @@ func (suite *testSuite) TestUpdate() {
 				suite.cacherMock.On("Delete", test.cacherParams...).Return(test.cacherReturn...).Once()
 			}
 
-			c := cache.New(suite.cacherMock, suite.repoMock)
-
-			code, err := c.Update(ctx, test.data)
+			code, err := suite.cache.Update(ctx, test.data)
 			suite.Equal(test.expectedCode, code)
 			suite.ErrorIs(test.expectedError, err)
 		})
@@ -249,11 +245,9 @@ func (suite *testSuite) TestIsOld() {
 
 	request := int64(1)
 
-	suite.repoMock.On("IsOld", ctx, request).Return(true, http.StatusOK, nil)
+	suite.repoMock.On("IsOld", ctx, request).Return(true, http.StatusOK, nil).Once()
 
-	c := cache.New(suite.cacherMock, suite.repoMock)
-
-	isOld, code, err := c.IsOld(ctx, request)
+	isOld, code, err := suite.cache.IsOld(ctx, request)
 	suite.Equal(true, isOld)
 	suite.Equal(http.StatusOK, code)
 	suite.Nil(err)
@@ -262,11 +256,9 @@ func (suite *testSuite) TestIsOld() {
 func (suite *testSuite) TestGetOldReleasingIDs() {
 	ctx := context.Background()
 
-	suite.repoMock.On("GetOldReleasingIDs", ctx).Return([]int64{1}, http.StatusOK, nil)
+	suite.repoMock.On("GetOldReleasingIDs", ctx).Return([]int64{1}, http.StatusOK, nil).Once()
 
-	c := cache.New(suite.cacherMock, suite.repoMock)
-
-	res, code, err := c.GetOldReleasingIDs(ctx)
+	res, code, err := suite.cache.GetOldReleasingIDs(ctx)
 	suite.Equal([]int64{1}, res)
 	suite.Equal(http.StatusOK, code)
 	suite.Nil(err)
@@ -275,11 +267,9 @@ func (suite *testSuite) TestGetOldReleasingIDs() {
 func (suite *testSuite) TestGetOldFinishedIDs() {
 	ctx := context.Background()
 
-	suite.repoMock.On("GetOldFinishedIDs", ctx).Return([]int64{1}, http.StatusOK, nil)
+	suite.repoMock.On("GetOldFinishedIDs", ctx).Return([]int64{1}, http.StatusOK, nil).Once()
 
-	c := cache.New(suite.cacherMock, suite.repoMock)
-
-	res, code, err := c.GetOldFinishedIDs(ctx)
+	res, code, err := suite.cache.GetOldFinishedIDs(ctx)
 	suite.Equal([]int64{1}, res)
 	suite.Equal(http.StatusOK, code)
 	suite.Nil(err)
@@ -288,11 +278,9 @@ func (suite *testSuite) TestGetOldFinishedIDs() {
 func (suite *testSuite) TestGetOldNotYetIDs() {
 	ctx := context.Background()
 
-	suite.repoMock.On("GetOldNotYetIDs", ctx).Return([]int64{1}, http.StatusOK, nil)
+	suite.repoMock.On("GetOldNotYetIDs", ctx).Return([]int64{1}, http.StatusOK, nil).Once()
 
-	c := cache.New(suite.cacherMock, suite.repoMock)
-
-	res, code, err := c.GetOldNotYetIDs(ctx)
+	res, code, err := suite.cache.GetOldNotYetIDs(ctx)
 	suite.Equal([]int64{1}, res)
 	suite.Equal(http.StatusOK, code)
 	suite.Nil(err)
@@ -301,11 +289,9 @@ func (suite *testSuite) TestGetOldNotYetIDs() {
 func (suite *testSuite) TestGetMaxID() {
 	ctx := context.Background()
 
-	suite.repoMock.On("GetMaxID", ctx).Return(int64(1), http.StatusOK, nil)
+	suite.repoMock.On("GetMaxID", ctx).Return(int64(1), http.StatusOK, nil).Once()
 
-	c := cache.New(suite.cacherMock, suite.repoMock)
-
-	res, code, err := c.GetMaxID(ctx)
+	res, code, err := suite.cache.GetMaxID(ctx)
 	suite.Equal(int64(1), res)
 	suite.Equal(http.StatusOK, code)
 	suite.Nil(err)
@@ -314,11 +300,9 @@ func (suite *testSuite) TestGetMaxID() {
 func (suite *testSuite) TestGetIDs() {
 	ctx := context.Background()
 
-	suite.repoMock.On("GetIDs", ctx).Return([]int64{1}, http.StatusOK, nil)
+	suite.repoMock.On("GetIDs", ctx).Return([]int64{1}, http.StatusOK, nil).Once()
 
-	c := cache.New(suite.cacherMock, suite.repoMock)
-
-	res, code, err := c.GetIDs(ctx)
+	res, code, err := suite.cache.GetIDs(ctx)
 	suite.Equal([]int64{1}, res)
 	suite.Equal(http.StatusOK, code)
 	suite.Nil(err)
@@ -329,11 +313,9 @@ func (suite *testSuite) TestGetRelatedByIDs() {
 
 	request := []int64{1}
 
-	suite.repoMock.On("GetRelatedByIDs", ctx, request).Return([]*entity.AnimeRelated{{AnimeID1: 1, AnimeID2: 2}}, http.StatusOK, nil)
+	suite.repoMock.On("GetRelatedByIDs", ctx, request).Return([]*entity.AnimeRelated{{AnimeID1: 1, AnimeID2: 2}}, http.StatusOK, nil).Once()
 
-	c := cache.New(suite.cacherMock, suite.repoMock)
-
-	res, code, err := c.GetRelatedByIDs(ctx, request)
+	res, code, err := suite.cache.GetRelatedByIDs(ctx, request)
 	suite.Equal([]*entity.AnimeRelated{{AnimeID1: 1, AnimeID2: 2}}, res)
 	suite.Equal(http.StatusOK, code)
 	suite.Nil(err)
@@ -344,11 +326,9 @@ func (suite *testSuite) TestDeleteByID() {
 
 	request := int64(1)
 
-	suite.repoMock.On("DeleteByID", ctx, request).Return(http.StatusOK, nil)
+	suite.repoMock.On("DeleteByID", ctx, request).Return(http.StatusOK, nil).Once()
 
-	c := cache.New(suite.cacherMock, suite.repoMock)
-
-	code, err := c.DeleteByID(ctx, request)
+	code, err := suite.cache.DeleteByID(ctx, request)
 	suite.Equal(http.StatusOK, code)
 	suite.Nil(err)
 }
@@ -358,11 +338,9 @@ func (suite *testSuite) TestGetHistories() {
 
 	request := entity.GetHistoriesRequest{AnimeID: 1}
 
-	suite.repoMock.On("GetHistories", ctx, request).Return([]entity.History{{Rank: 1}}, http.StatusOK, nil)
+	suite.repoMock.On("GetHistories", ctx, request).Return([]entity.History{{Rank: 1}}, http.StatusOK, nil).Once()
 
-	c := cache.New(suite.cacherMock, suite.repoMock)
-
-	res, code, err := c.GetHistories(ctx, request)
+	res, code, err := suite.cache.GetHistories(ctx, request)
 	suite.Equal([]entity.History{{Rank: 1}}, res)
 	suite.Equal(http.StatusOK, code)
 	suite.Nil(err)
