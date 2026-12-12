@@ -62,7 +62,6 @@ func (suite *testSuite) TestGetByID() {
 	tests := []struct {
 		name            string
 		id              int64
-		cacherGetCalled bool
 		cacherGetParams []interface{}
 		cacherGetReturn error
 		repoCalled      bool
@@ -78,7 +77,6 @@ func (suite *testSuite) TestGetByID() {
 		{
 			name:            "from-cache",
 			id:              1,
-			cacherGetCalled: true,
 			cacherGetParams: []interface{}{ctx, key, &emptyAnime},
 			cacherGetReturn: nil,
 			expectedReturn:  emptyAnime,
@@ -88,7 +86,6 @@ func (suite *testSuite) TestGetByID() {
 		{
 			name:            "error-get",
 			id:              1,
-			cacherGetCalled: true,
 			cacherGetParams: []interface{}{ctx, key, &emptyAnime},
 			cacherGetReturn: errDummy,
 			repoCalled:      true,
@@ -101,7 +98,6 @@ func (suite *testSuite) TestGetByID() {
 		{
 			name:            "error-set",
 			id:              1,
-			cacherGetCalled: true,
 			cacherGetParams: []interface{}{ctx, key, &emptyAnime},
 			cacherGetReturn: errDummy,
 			repoCalled:      true,
@@ -117,7 +113,6 @@ func (suite *testSuite) TestGetByID() {
 		{
 			name:            "ok",
 			id:              1,
-			cacherGetCalled: true,
 			cacherGetParams: []interface{}{ctx, key, &emptyAnime},
 			cacherGetReturn: errDummy,
 			repoCalled:      true,
@@ -134,9 +129,7 @@ func (suite *testSuite) TestGetByID() {
 
 	for _, test := range tests {
 		suite.Run(test.name, func() {
-			if test.cacherGetCalled {
-				suite.cacherMock.On("Get", test.cacherGetParams...).Return(test.cacherGetReturn).Once()
-			}
+			suite.cacherMock.On("Get", test.cacherGetParams...).Return(test.cacherGetReturn).Once()
 
 			if test.repoCalled {
 				suite.repoMock.On("GetByID", test.repoParams...).Return(test.repoReturn...).Once()
@@ -179,7 +172,6 @@ func (suite *testSuite) TestUpdate() {
 	tests := []struct {
 		name          string
 		data          entity.Anime
-		repoCalled    bool
 		repoParams    []interface{}
 		repoReturn    []interface{}
 		cacherCalled  bool
@@ -191,7 +183,6 @@ func (suite *testSuite) TestUpdate() {
 		{
 			name:          "error-update",
 			data:          anime,
-			repoCalled:    true,
 			repoParams:    []interface{}{ctx, anime},
 			repoReturn:    []interface{}{http.StatusInternalServerError, errDummy},
 			expectedCode:  http.StatusInternalServerError,
@@ -200,7 +191,6 @@ func (suite *testSuite) TestUpdate() {
 		{
 			name:          "error-cache",
 			data:          anime,
-			repoCalled:    true,
 			repoParams:    []interface{}{ctx, anime},
 			repoReturn:    []interface{}{http.StatusOK, nil},
 			cacherCalled:  true,
@@ -212,7 +202,6 @@ func (suite *testSuite) TestUpdate() {
 		{
 			name:          "ok",
 			data:          anime,
-			repoCalled:    true,
 			repoParams:    []interface{}{ctx, anime},
 			repoReturn:    []interface{}{http.StatusOK, nil},
 			cacherCalled:  true,
@@ -225,9 +214,7 @@ func (suite *testSuite) TestUpdate() {
 
 	for _, test := range tests {
 		suite.Run(test.name, func() {
-			if test.repoCalled {
-				suite.repoMock.On("Update", test.repoParams...).Return(test.repoReturn...).Once()
-			}
+			suite.repoMock.On("Update", test.repoParams...).Return(test.repoReturn...).Once()
 
 			if test.cacherCalled {
 				suite.cacherMock.On("Delete", test.cacherParams...).Return(test.cacherReturn...).Once()
