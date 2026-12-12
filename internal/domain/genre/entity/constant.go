@@ -14,8 +14,12 @@ type Sort string
 
 // Available genre sorting.
 const (
-	SortName   Sort = "NAME"
-	SortCount  Sort = "COUNT"
-	SortMean   Sort = "MEAN"
-	SortMember Sort = "MEMBER"
+	SortNameAsc    Sort = "NAME"
+	SortNameDesc   Sort = "-NAME"
+	SortCountAsc   Sort = "COUNT"
+	SortCountDesc  Sort = "-COUNT"
+	SortMeanAsc    Sort = "MEAN"
+	SortMeanDesc   Sort = "-MEAN"
+	SortMemberAsc  Sort = "MEMBER"
+	SortMemberDesc Sort = "-MEMBER"
 )

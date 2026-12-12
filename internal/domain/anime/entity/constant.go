@@ -124,12 +124,20 @@ type Sort string
 
 // Available anime sorting.
 const (
-	SortID         Sort = "ID"
-	SortTitle      Sort = "TITLE"
-	SortStartDate  Sort = "START_DATE"
-	SortMean       Sort = "MEAN"
-	SortRank       Sort = "RANK"
-	SortPopularity Sort = "POPULARITY"
-	SortMember     Sort = "MEMBER"
-	SortVoter      Sort = "VOTER"
+	SortIDAsc          Sort = "ID"
+	SortIDDesc         Sort = "-ID"
+	SortTitleAsc       Sort = "TITLE"
+	SortTitleDesc      Sort = "-TITLE"
+	SortStartDateAsc   Sort = "START_DATE"
+	SortStartDateDesc  Sort = "-START_DATE"
+	SortMeanAsc        Sort = "MEAN"
+	SortMeanDesc       Sort = "-MEAN"
+	SortRankAsc        Sort = "RANK"
+	SortRankDesc       Sort = "-RANK"
+	SortPopularityAsc  Sort = "POPULARITY"
+	SortPopularityDesc Sort = "-POPULARITY"
+	SortMemberAsc      Sort = "MEMBER"
+	SortMemberDesc     Sort = "-MEMBER"
+	SortVoterAsc       Sort = "VOTER"
+	SortVoterDesc      Sort = "-VOTER"
 )

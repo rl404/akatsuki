@@ -1,5 +1,3 @@
-//go:build integration
-
 package intergrations_test
 
 import (
