@@ -70,6 +70,8 @@ func (suite *testSuite) SetupSuite() {
 }
 
 func (suite *testSuite) TearDownSuite() {
+	suite.dbMock.ExpectClose()
+
 	db, err := suite.db.DB()
 	suite.Require().Nil(err)
 	suite.Require().Nil(db.Close())
