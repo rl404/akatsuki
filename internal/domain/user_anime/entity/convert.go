@@ -1,13 +1,11 @@
 package entity
 
 import (
-	"context"
-
 	"github.com/rl404/nagato"
 )
 
 // UserAnimeFromMal to convert mal to user anime.
-func UserAnimeFromMal(ctx context.Context, username string, anime nagato.UserAnime) UserAnime {
+func UserAnimeFromMal(username string, anime nagato.UserAnime) UserAnime {
 	return UserAnime{
 		Username:     username,
 		AnimeID:      int64(anime.Anime.ID),
