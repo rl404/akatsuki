@@ -45,3 +45,8 @@ packages:
       Cacher:
         config:
           dir: tests/mocks/cacher
+  github.com/rl404/fairy/pubsub:
+    interfaces:
+      PubSub:
+        config:
+          dir: tests/mocks/pubsub
