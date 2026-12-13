@@ -57,7 +57,7 @@ type genreHistory struct {
 
 func (sql *SQL) convertSort(sort entity.Sort) string {
 	if sort == "" {
-		sort = entity.SortName
+		sort = entity.SortNameAsc
 	}
 
 	suffix := "asc"
@@ -66,11 +66,11 @@ func (sql *SQL) convertSort(sort entity.Sort) string {
 	}
 
 	switch sort {
-	case entity.SortName:
+	case entity.SortNameAsc:
 		return fmt.Sprintf("lower(g.name) %s", suffix)
-	case entity.SortMean:
+	case entity.SortMeanAsc:
 		return fmt.Sprintf("avg(nullif(a.mean, 0)) = 0 nulls last, %s %s", strings.ToLower(string(sort)), suffix)
-	case entity.SortMember:
+	case entity.SortMemberAsc:
 		return fmt.Sprintf("sum(a.member) = 0 nulls last, %s %s", strings.ToLower(string(sort)), suffix)
 	default:
 		return fmt.Sprintf("%s %s", strings.ToLower(string(sort)), suffix)

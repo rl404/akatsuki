@@ -43,12 +43,12 @@ grpc: ## Generate grpc proto buf.
 		--go-grpc_opt=paths=source_relative api/*.proto
 
 test: ## Run short test.
-	@$(GO) test -v -cover -race -timeout=1m -coverprofile=$(COVER_OUT) ./...
+	@$(GO) test -v -cover -race -timeout=1m -coverprofile=$(COVER_OUT) $$( $(GO) list ./... | grep -E '/internal/.*' )
 	@$(GO) tool cover -func=$(COVER_OUT)
 	@rm -f $(COVER_OUT)
 
 test-full: ## Run full test.
-	@$(GO) test -v -cover -race -timeout=1m -coverprofile=$(COVER_OUT) -tags=integration ./...
+	@$(GO) test -v -cover -race -timeout=1m -coverprofile=$(COVER_OUT) $$( $(GO) list ./... | grep -E '(/internal/.*|/tests/integrations)' )
 	@$(GO) tool cover -func=$(COVER_OUT)
 	@rm -f $(COVER_OUT)
 

@@ -301,7 +301,7 @@ type animeStatsHistory struct {
 
 func (sql *SQL) convertSort(sort entity.Sort) string {
 	if sort == "" {
-		sort = entity.SortRank
+		sort = entity.SortRankAsc
 	}
 
 	suffix := "asc"
@@ -310,11 +310,11 @@ func (sql *SQL) convertSort(sort entity.Sort) string {
 	}
 
 	switch sort {
-	case entity.SortTitle:
+	case entity.SortTitleAsc:
 		return fmt.Sprintf("lower(title) %s", suffix)
-	case entity.SortStartDate:
+	case entity.SortStartDateAsc:
 		return fmt.Sprintf("start_year %s, start_month %s, start_day %s", suffix, suffix, suffix)
-	case entity.SortMean, entity.SortRank, entity.SortPopularity, entity.SortMember, entity.SortVoter:
+	case entity.SortMeanAsc, entity.SortRankAsc, entity.SortPopularityAsc, entity.SortMemberAsc, entity.SortVoterAsc:
 		column := strings.ToLower(string(sort))
 		return fmt.Sprintf(`case when "%s" is null then 2 when "%s" = 0 then 1 else 0 end asc, "%s" %s`, column, column, column, suffix)
 	default:
