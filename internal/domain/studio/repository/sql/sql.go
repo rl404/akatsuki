@@ -35,7 +35,7 @@ func (sql *SQL) BatchUpdate(ctx context.Context, data []entity.Studio) (int, err
 func (sql *SQL) GetByIDs(ctx context.Context, ids []int64) ([]*entity.Studio, int, error) {
 	var s []Studio
 	if err := sql.db.WithContext(ctx).Where("id in ?", ids).Find(&s).Error; err != nil {
-		return nil, http.StatusInternalServerError, stack.Wrap(ctx, errors.ErrInternalDB, err)
+		return nil, http.StatusInternalServerError, stack.Wrap(ctx, err, errors.ErrInternalDB)
 	}
 	return sql.toEntities(s), http.StatusOK, nil
 }
@@ -63,12 +63,12 @@ func (sql *SQL) Get(ctx context.Context, data entity.GetRequest) ([]*entity.Stud
 
 	var studios []studio
 	if err := query.WithContext(ctx).Order(sql.convertSort(data.Sort)).Offset((data.Page - 1) * data.Limit).Limit(data.Limit).Find(&studios).Error; err != nil {
-		return nil, 0, http.StatusInternalServerError, stack.Wrap(ctx, errors.ErrInternalDB, err)
+		return nil, 0, http.StatusInternalServerError, stack.Wrap(ctx, err, errors.ErrInternalDB)
 	}
 
 	var total int64
 	if err := query.WithContext(ctx).Count(&total).Error; err != nil {
-		return nil, 0, http.StatusInternalServerError, stack.Wrap(ctx, errors.ErrInternalDB, err)
+		return nil, 0, http.StatusInternalServerError, stack.Wrap(ctx, err, errors.ErrInternalDB)
 	}
 
 	res := make([]*entity.Studio, len(studios))
@@ -100,7 +100,7 @@ func (sql *SQL) GetByID(ctx context.Context, id int64) (*entity.Studio, int, err
 		if _errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, http.StatusNotFound, stack.Wrap(ctx, err, errors.ErrInvalidStudioID)
 		}
-		return nil, http.StatusInternalServerError, stack.Wrap(ctx, errors.ErrInternalDB, err)
+		return nil, http.StatusInternalServerError, stack.Wrap(ctx, err, errors.ErrInternalDB)
 	}
 
 	return &entity.Studio{
@@ -148,7 +148,7 @@ func (sql *SQL) GetHistories(ctx context.Context, data entity.GetHistoriesReques
 
 	var histories []studioHistory
 	if err := query.Select(selects).Find(&histories).Error; err != nil {
-		return nil, http.StatusInternalServerError, stack.Wrap(ctx, errors.ErrInternalDB, err)
+		return nil, http.StatusInternalServerError, stack.Wrap(ctx, err, errors.ErrInternalDB)
 	}
 
 	res := make([]entity.History, len(histories))
