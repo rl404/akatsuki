@@ -11,7 +11,7 @@ import (
 
 // GetUserAnime to get user anime.
 func (c *Client) GetUserAnime(ctx context.Context, data entity.GetUserAnimeRequest) ([]nagato.UserAnime, int, error) {
-	anime, code, err := c.client.GetUserAnimeListWithContext(ctx, nagato.GetUserAnimeListParam{
+	anime, code, err := c.Client.GetUserAnimeListWithContext(ctx, nagato.GetUserAnimeListParam{
 		Username: data.Username,
 		Status:   nagato.UserAnimeStatusType(data.Status),
 		NSFW:     true,

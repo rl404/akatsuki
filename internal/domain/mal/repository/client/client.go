@@ -11,7 +11,7 @@ import (
 
 // Client is client for mal.
 type Client struct {
-	client *nagato.Client
+	Client *nagato.Client
 }
 
 // New to create new mal client.
@@ -20,25 +20,25 @@ func New(clientID string) *Client {
 	c.SetLimiter(atomic.New(1, time.Second))
 	c.SetHttpClient(&http.Client{
 		Timeout: 30 * time.Second,
-		Transport: newrelic.NewRoundTripper(&clientIDTransport{
-			clientID: clientID,
+		Transport: newrelic.NewRoundTripper(&ClientIDTransport{
+			Transport: http.DefaultTransport,
+			ClientID:  clientID,
 		}),
 	})
 	return &Client{
-		client: c,
+		Client: c,
 	}
 }
 
-type clientIDTransport struct {
-	transport http.RoundTripper
-	clientID  string
+// ClientIDTransport is http transport with client id.
+type ClientIDTransport struct {
+	Transport http.RoundTripper
+	ClientID  string
 }
 
-func (c *clientIDTransport) RoundTrip(req *http.Request) (*http.Response, error) {
-	if c.transport == nil {
-		c.transport = http.DefaultTransport
-	}
-	req.Header.Add("X-MAL-CLIENT-ID", c.clientID)
+// RoundTrip is transport roundtrip.
+func (c *ClientIDTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+	req.Header.Add("X-MAL-CLIENT-ID", c.ClientID)
 	req.Header.Add("User-Agent", "Akatsuki/0.12.11 (github.com/rl404/akatsuki)")
-	return c.transport.RoundTrip(req)
+	return c.Transport.RoundTrip(req)
 }
