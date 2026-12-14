@@ -1,6 +1,8 @@
 package main
 
 import (
+	"os"
+
 	_ "github.com/rl404/akatsuki/docs"
 	"github.com/rl404/akatsuki/internal/utils"
 
@@ -65,6 +67,7 @@ func main() {
 	cmd.AddCommand(&cronCmd)
 
 	if err := cmd.Execute(); err != nil {
-		utils.Fatal(err.Error())
+		utils.Error(err.Error())
+		os.Exit(1)
 	}
 }
