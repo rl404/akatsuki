@@ -1,7 +1,7 @@
 package utils
 
 import (
-	_log "github.com/rl404/fairy/log"
+	"github.com/rl404/fairy/log"
 	"github.com/rl404/fairy/log/chain"
 	"github.com/rl404/fairy/log/nop"
 	"github.com/rl404/fairy/log/zerolog"
@@ -24,25 +24,25 @@ const (
 	Disabled
 )
 
-var l _log.Logger = zerolog.New(zerolog.LogLevel(TraceLevel), false, true)
-var ls []_log.Logger = []_log.Logger{l}
+var l log.Logger = zerolog.New(zerolog.LogLevel(TraceLevel), false, true)
+var ls []log.Logger = []log.Logger{l}
 
 // InitLog to init global logger.
 func InitLog(lvl LogLevel, json, color bool) {
 	l = zerolog.New(zerolog.LogLevel(lvl), json, color)
-	ls = []_log.Logger{l}
+	ls = []log.Logger{l}
 }
 
 // AddLog to add logger chain.
-func AddLog(l1 _log.Logger) {
+func AddLog(l1 log.Logger) {
 	l = chain.New(l, l1)
 	ls = append(ls, l1)
 }
 
 // GetLogger to get logger.
-func GetLogger(i ...int) _log.Logger {
+func GetLogger(i ...int) log.Logger {
 	if len(i) > 0 {
-		if len(ls) <= i[0] {
+		if i[0] < 0 || len(ls) <= i[0] {
 			return nop.New()
 		}
 		return ls[i[0]]
@@ -63,9 +63,4 @@ func Info(str string, args ...interface{}) {
 // Error to print error.
 func Error(str string, args ...interface{}) {
 	GetLogger().Error(str, args...)
-}
-
-// Fatal to log fatal.
-func Fatal(str string, args ...interface{}) {
-	GetLogger().Fatal(str, args...)
 }

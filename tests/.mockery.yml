@@ -50,3 +50,8 @@ packages:
       PubSub:
         config:
           dir: tests/mocks/pubsub
+  github.com/rl404/fairy/log:
+    interfaces:
+      Logger:
+        config:
+          dir: tests/mocks/log
