@@ -75,6 +75,9 @@ func TestPublishParseAnime(t *testing.T) {
 			err := p.PublishParseAnime(ctx, test.id, test.forced)
 			assert.ErrorIs(t, test.expectedError, err)
 
+			if test.pubsubMock != nil {
+				test.pubsubMock.AssertExpectations(t)
+			}
 		})
 	}
 }
@@ -144,6 +147,9 @@ func TestPublishParseUserAnime(t *testing.T) {
 			err := p.PublishParseUserAnime(ctx, test.username, test.status, test.forced)
 			assert.ErrorIs(t, test.expectedError, err)
 
+			if test.pubsubMock != nil {
+				test.pubsubMock.AssertExpectations(t)
+			}
 		})
 	}
 }

@@ -29,6 +29,11 @@ func (suite *testSuite) SetupSuite() {
 	suite.cache = cache.New(suite.cacherMock, suite.repoMock)
 }
 
+func (suite *testSuite) TearDownSuite() {
+	suite.cacherMock.AssertExpectations(suite.T())
+	suite.repoMock.AssertExpectations(suite.T())
+}
+
 func (suite *testSuite) TestBatchUpdate() {
 	ctx := context.Background()
 	data := []entity.Studio{{ID: 1, Name: "action"}}

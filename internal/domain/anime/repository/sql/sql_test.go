@@ -75,6 +75,7 @@ func (suite *testSuite) TearDownSuite() {
 	db, err := suite.db.DB()
 	suite.Require().Nil(err)
 	suite.Require().Nil(db.Close())
+	suite.Nil(suite.dbMock.ExpectationsWereMet())
 }
 
 func (suite *testSuite) TestGet() {
@@ -407,7 +408,6 @@ func (suite *testSuite) TestGet() {
 			suite.Equal(test.expectedTotal, total)
 			suite.Equal(test.expectedCode, code)
 			suite.ErrorIs(test.expectedError, err)
-			suite.Nil(suite.dbMock.ExpectationsWereMet())
 		})
 	}
 }
@@ -640,7 +640,6 @@ func (suite *testSuite) TestGetByID() {
 			suite.Equal(test.expectedData, data)
 			suite.Equal(test.expectedCode, code)
 			suite.ErrorIs(test.expectedError, err)
-			suite.Nil(suite.dbMock.ExpectationsWereMet())
 		})
 	}
 }
@@ -694,7 +693,6 @@ func (suite *testSuite) TestGetByIDs() {
 			suite.Equal(test.expectedData, data)
 			suite.Equal(test.expectedCode, code)
 			suite.ErrorIs(test.expectedError, err)
-			suite.Nil(suite.dbMock.ExpectationsWereMet())
 		})
 	}
 }
@@ -1410,7 +1408,6 @@ func (suite *testSuite) TestUpdate() {
 			code, err := suite.sql.Update(ctx, test.param)
 			suite.Equal(test.expectedCode, code)
 			suite.ErrorIs(test.expectedError, err)
-			suite.Nil(suite.dbMock.ExpectationsWereMet())
 		})
 	}
 }
@@ -1475,7 +1472,6 @@ func (suite *testSuite) TestIsOld() {
 			suite.Equal(test.expectedData, data)
 			suite.Equal(test.expectedCode, code)
 			suite.ErrorIs(test.expectedError, err)
-			suite.Nil(suite.dbMock.ExpectationsWereMet())
 		})
 	}
 }
@@ -1526,7 +1522,6 @@ func (suite *testSuite) TestGetOldReleasingIDs() {
 			suite.Equal(test.expectedData, data)
 			suite.Equal(test.expectedCode, code)
 			suite.ErrorIs(test.expectedError, err)
-			suite.Nil(suite.dbMock.ExpectationsWereMet())
 		})
 	}
 }
@@ -1577,7 +1572,6 @@ func (suite *testSuite) TestGetOldFinishedIDs() {
 			suite.Equal(test.expectedData, data)
 			suite.Equal(test.expectedCode, code)
 			suite.ErrorIs(test.expectedError, err)
-			suite.Nil(suite.dbMock.ExpectationsWereMet())
 		})
 	}
 }
@@ -1628,7 +1622,6 @@ func (suite *testSuite) TestGetOldNotYetIDs() {
 			suite.Equal(test.expectedData, data)
 			suite.Equal(test.expectedCode, code)
 			suite.ErrorIs(test.expectedError, err)
-			suite.Nil(suite.dbMock.ExpectationsWereMet())
 		})
 	}
 }
@@ -1675,7 +1668,6 @@ func (suite *testSuite) TestGetMaxID() {
 			suite.Equal(test.expectedData, data)
 			suite.Equal(test.expectedCode, code)
 			suite.ErrorIs(test.expectedError, err)
-			suite.Nil(suite.dbMock.ExpectationsWereMet())
 		})
 	}
 }
@@ -1722,7 +1714,6 @@ func (suite *testSuite) TestGetIDs() {
 			suite.Equal(test.expectedData, data)
 			suite.Equal(test.expectedCode, code)
 			suite.ErrorIs(test.expectedError, err)
-			suite.Nil(suite.dbMock.ExpectationsWereMet())
 		})
 	}
 }
@@ -1776,7 +1767,6 @@ func (suite *testSuite) TestGetRelatedByIDs() {
 			suite.Equal(test.expectedData, data)
 			suite.Equal(test.expectedCode, code)
 			suite.ErrorIs(test.expectedError, err)
-			suite.Nil(suite.dbMock.ExpectationsWereMet())
 		})
 	}
 }
@@ -2085,7 +2075,6 @@ func (suite *testSuite) TestDeleteByID() {
 			code, err := suite.sql.DeleteByID(ctx, test.param)
 			suite.Equal(test.expectedCode, code)
 			suite.ErrorIs(test.expectedError, err)
-			suite.Nil(suite.dbMock.ExpectationsWereMet())
 		})
 	}
 }
@@ -2183,7 +2172,6 @@ func (suite *testSuite) TestGetHistories() {
 			suite.Equal(test.expectedData, data)
 			suite.Equal(test.expectedCode, code)
 			suite.ErrorIs(test.expectedError, err)
-			suite.Nil(suite.dbMock.ExpectationsWereMet())
 		})
 	}
 }

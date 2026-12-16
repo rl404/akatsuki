@@ -69,6 +69,7 @@ func (suite *testSuite) TearDownSuite() {
 	db, err := suite.db.DB()
 	suite.Require().Nil(err)
 	suite.Require().Nil(db.Close())
+	suite.Nil(suite.dbMock.ExpectationsWereMet())
 }
 
 func (suite *testSuite) TestGet() {
@@ -162,7 +163,6 @@ func (suite *testSuite) TestGet() {
 			suite.Equal(test.expectedTotal, total)
 			suite.Equal(test.expectedCode, code)
 			suite.ErrorIs(test.expectedError, err)
-			suite.Nil(suite.dbMock.ExpectationsWereMet())
 		})
 	}
 }
@@ -260,7 +260,6 @@ func (suite *testSuite) TestUpdate() {
 			code, err := suite.sql.Update(ctx, test.data)
 			suite.Equal(test.expectedCode, code)
 			suite.ErrorIs(test.expectedError, err)
-			suite.Nil(suite.dbMock.ExpectationsWereMet())
 		})
 	}
 }
@@ -321,7 +320,6 @@ func (suite *testSuite) TestIsOld() {
 			suite.Equal(test.expectedData, data)
 			suite.Equal(test.expectedCode, code)
 			suite.ErrorIs(test.expectedError, err)
-			suite.Nil(suite.dbMock.ExpectationsWereMet())
 		})
 	}
 }
@@ -369,7 +367,6 @@ func (suite *testSuite) TestGetOldUsernames() {
 			suite.Equal(test.expectedData, data)
 			suite.Equal(test.expectedCode, code)
 			suite.ErrorIs(test.expectedError, err)
-			suite.Nil(suite.dbMock.ExpectationsWereMet())
 		})
 	}
 }
@@ -430,7 +427,6 @@ func (suite *testSuite) TestDeleteNotInList() {
 			code, err := suite.sql.DeleteNotInList(ctx, test.username, test.ids, test.status)
 			suite.Equal(test.expectedCode, code)
 			suite.ErrorIs(test.expectedError, err)
-			suite.Nil(suite.dbMock.ExpectationsWereMet())
 		})
 	}
 }
@@ -485,7 +481,6 @@ func (suite *testSuite) TestDeleteByAnimeID() {
 			code, err := suite.sql.DeleteByAnimeID(ctx, test.animeID)
 			suite.Equal(test.expectedCode, code)
 			suite.ErrorIs(test.expectedError, err)
-			suite.Nil(suite.dbMock.ExpectationsWereMet())
 		})
 	}
 }
@@ -540,7 +535,6 @@ func (suite *testSuite) TestDeleteByUsername() {
 			code, err := suite.sql.DeleteByUsername(ctx, test.username)
 			suite.Equal(test.expectedCode, code)
 			suite.ErrorIs(test.expectedError, err)
-			suite.Nil(suite.dbMock.ExpectationsWereMet())
 		})
 	}
 }

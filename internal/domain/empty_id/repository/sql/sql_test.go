@@ -55,6 +55,7 @@ func (suite *testSuite) TearDownSuite() {
 	db, err := suite.db.DB()
 	suite.Require().Nil(err)
 	suite.Require().Nil(db.Close())
+	suite.Nil(suite.dbMock.ExpectationsWereMet())
 }
 
 func (suite *testSuite) TestGet() {
@@ -115,7 +116,6 @@ func (suite *testSuite) TestGet() {
 			suite.Equal(test.expectedData, data)
 			suite.Equal(test.expectedCode, code)
 			suite.ErrorIs(test.expectedError, err)
-			suite.Nil(suite.dbMock.ExpectationsWereMet())
 		})
 	}
 }
@@ -170,7 +170,6 @@ func (suite *testSuite) TestCreate() {
 			code, err := suite.sql.Create(ctx, test.id)
 			suite.Equal(test.expectedCode, code)
 			suite.ErrorIs(test.expectedError, err)
-			suite.Nil(suite.dbMock.ExpectationsWereMet())
 		})
 	}
 }
@@ -225,7 +224,7 @@ func (suite *testSuite) TestDelete() {
 			code, err := suite.sql.Delete(ctx, test.id)
 			suite.Equal(test.expectedCode, code)
 			suite.ErrorIs(test.expectedError, err)
-			suite.Nil(suite.dbMock.ExpectationsWereMet())
+
 		})
 	}
 }
@@ -268,7 +267,6 @@ func (suite *testSuite) TestGetIDs() {
 			suite.Equal(test.expectedData, data)
 			suite.Equal(test.expectedCode, code)
 			suite.ErrorIs(test.expectedError, err)
-			suite.Nil(suite.dbMock.ExpectationsWereMet())
 		})
 	}
 }
