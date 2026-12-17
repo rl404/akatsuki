@@ -55,7 +55,7 @@ func (api *API) handleGetGenreByID(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	genre, code, err := api.service.GetGenreByID(r.Context(), id)
+	genre, code, err := api.service.GetGenreByID(r.Context(), service.GetGenreByIDRequest{ID: id})
 	utils.ResponseWithJSON(w, code, genre, stack.Wrap(r.Context(), err))
 }
 

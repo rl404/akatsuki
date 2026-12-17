@@ -48,7 +48,7 @@ func (api *API) handleGetUserAnime(w http.ResponseWriter, r *http.Request) {
 // @router /user/{username}/anime/relations [get]
 func (api *API) handleGetUserAnimeRelations(w http.ResponseWriter, r *http.Request) {
 	username := chi.URLParam(r, "username")
-	relations, code, err := api.service.GetUserAnimeRelations(r.Context(), username)
+	relations, code, err := api.service.GetUserAnimeRelations(r.Context(), service.GetUserAnimeRelationsRequest{Username: username})
 	utils.ResponseWithJSON(w, code, relations, stack.Wrap(r.Context(), err))
 }
 

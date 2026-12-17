@@ -188,8 +188,8 @@ func (_c *Service_GetAnime_Call) RunAndReturn(run func(ctx context.Context, data
 }
 
 // GetAnimeByID provides a mock function for the type Service
-func (_mock *Service) GetAnimeByID(ctx context.Context, id int64) (*service.Anime, int, error) {
-	ret := _mock.Called(ctx, id)
+func (_mock *Service) GetAnimeByID(ctx context.Context, data service.GetAnimeByIDRequest) (*service.Anime, int, error) {
+	ret := _mock.Called(ctx, data)
 
 	if len(ret) == 0 {
 		panic("no return value specified for GetAnimeByID")
@@ -198,23 +198,23 @@ func (_mock *Service) GetAnimeByID(ctx context.Context, id int64) (*service.Anim
 	var r0 *service.Anime
 	var r1 int
 	var r2 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, int64) (*service.Anime, int, error)); ok {
-		return returnFunc(ctx, id)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, service.GetAnimeByIDRequest) (*service.Anime, int, error)); ok {
+		return returnFunc(ctx, data)
 	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, int64) *service.Anime); ok {
-		r0 = returnFunc(ctx, id)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, service.GetAnimeByIDRequest) *service.Anime); ok {
+		r0 = returnFunc(ctx, data)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*service.Anime)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context, int64) int); ok {
-		r1 = returnFunc(ctx, id)
+	if returnFunc, ok := ret.Get(1).(func(context.Context, service.GetAnimeByIDRequest) int); ok {
+		r1 = returnFunc(ctx, data)
 	} else {
 		r1 = ret.Get(1).(int)
 	}
-	if returnFunc, ok := ret.Get(2).(func(context.Context, int64) error); ok {
-		r2 = returnFunc(ctx, id)
+	if returnFunc, ok := ret.Get(2).(func(context.Context, service.GetAnimeByIDRequest) error); ok {
+		r2 = returnFunc(ctx, data)
 	} else {
 		r2 = ret.Error(2)
 	}
@@ -228,20 +228,20 @@ type Service_GetAnimeByID_Call struct {
 
 // GetAnimeByID is a helper method to define mock.On call
 //   - ctx context.Context
-//   - id int64
-func (_e *Service_Expecter) GetAnimeByID(ctx any, id any) *Service_GetAnimeByID_Call {
-	return &Service_GetAnimeByID_Call{Call: _e.mock.On("GetAnimeByID", ctx, id)}
+//   - data service.GetAnimeByIDRequest
+func (_e *Service_Expecter) GetAnimeByID(ctx any, data any) *Service_GetAnimeByID_Call {
+	return &Service_GetAnimeByID_Call{Call: _e.mock.On("GetAnimeByID", ctx, data)}
 }
 
-func (_c *Service_GetAnimeByID_Call) Run(run func(ctx context.Context, id int64)) *Service_GetAnimeByID_Call {
+func (_c *Service_GetAnimeByID_Call) Run(run func(ctx context.Context, data service.GetAnimeByIDRequest)) *Service_GetAnimeByID_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
 			arg0 = args[0].(context.Context)
 		}
-		var arg1 int64
+		var arg1 service.GetAnimeByIDRequest
 		if args[1] != nil {
-			arg1 = args[1].(int64)
+			arg1 = args[1].(service.GetAnimeByIDRequest)
 		}
 		run(
 			arg0,
@@ -256,7 +256,7 @@ func (_c *Service_GetAnimeByID_Call) Return(anime *service.Anime, n int, err err
 	return _c
 }
 
-func (_c *Service_GetAnimeByID_Call) RunAndReturn(run func(ctx context.Context, id int64) (*service.Anime, int, error)) *Service_GetAnimeByID_Call {
+func (_c *Service_GetAnimeByID_Call) RunAndReturn(run func(ctx context.Context, data service.GetAnimeByIDRequest) (*service.Anime, int, error)) *Service_GetAnimeByID_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -336,8 +336,8 @@ func (_c *Service_GetAnimeHistoriesByID_Call) RunAndReturn(run func(ctx context.
 }
 
 // GetGenreByID provides a mock function for the type Service
-func (_mock *Service) GetGenreByID(ctx context.Context, id int64) (*service.Genre, int, error) {
-	ret := _mock.Called(ctx, id)
+func (_mock *Service) GetGenreByID(ctx context.Context, data service.GetGenreByIDRequest) (*service.Genre, int, error) {
+	ret := _mock.Called(ctx, data)
 
 	if len(ret) == 0 {
 		panic("no return value specified for GetGenreByID")
@@ -346,23 +346,23 @@ func (_mock *Service) GetGenreByID(ctx context.Context, id int64) (*service.Genr
 	var r0 *service.Genre
 	var r1 int
 	var r2 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, int64) (*service.Genre, int, error)); ok {
-		return returnFunc(ctx, id)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, service.GetGenreByIDRequest) (*service.Genre, int, error)); ok {
+		return returnFunc(ctx, data)
 	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, int64) *service.Genre); ok {
-		r0 = returnFunc(ctx, id)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, service.GetGenreByIDRequest) *service.Genre); ok {
+		r0 = returnFunc(ctx, data)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*service.Genre)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context, int64) int); ok {
-		r1 = returnFunc(ctx, id)
+	if returnFunc, ok := ret.Get(1).(func(context.Context, service.GetGenreByIDRequest) int); ok {
+		r1 = returnFunc(ctx, data)
 	} else {
 		r1 = ret.Get(1).(int)
 	}
-	if returnFunc, ok := ret.Get(2).(func(context.Context, int64) error); ok {
-		r2 = returnFunc(ctx, id)
+	if returnFunc, ok := ret.Get(2).(func(context.Context, service.GetGenreByIDRequest) error); ok {
+		r2 = returnFunc(ctx, data)
 	} else {
 		r2 = ret.Error(2)
 	}
@@ -376,20 +376,20 @@ type Service_GetGenreByID_Call struct {
 
 // GetGenreByID is a helper method to define mock.On call
 //   - ctx context.Context
-//   - id int64
-func (_e *Service_Expecter) GetGenreByID(ctx any, id any) *Service_GetGenreByID_Call {
-	return &Service_GetGenreByID_Call{Call: _e.mock.On("GetGenreByID", ctx, id)}
+//   - data service.GetGenreByIDRequest
+func (_e *Service_Expecter) GetGenreByID(ctx any, data any) *Service_GetGenreByID_Call {
+	return &Service_GetGenreByID_Call{Call: _e.mock.On("GetGenreByID", ctx, data)}
 }
 
-func (_c *Service_GetGenreByID_Call) Run(run func(ctx context.Context, id int64)) *Service_GetGenreByID_Call {
+func (_c *Service_GetGenreByID_Call) Run(run func(ctx context.Context, data service.GetGenreByIDRequest)) *Service_GetGenreByID_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
 			arg0 = args[0].(context.Context)
 		}
-		var arg1 int64
+		var arg1 service.GetGenreByIDRequest
 		if args[1] != nil {
-			arg1 = args[1].(int64)
+			arg1 = args[1].(service.GetGenreByIDRequest)
 		}
 		run(
 			arg0,
@@ -404,7 +404,7 @@ func (_c *Service_GetGenreByID_Call) Return(genre *service.Genre, n int, err err
 	return _c
 }
 
-func (_c *Service_GetGenreByID_Call) RunAndReturn(run func(ctx context.Context, id int64) (*service.Genre, int, error)) *Service_GetGenreByID_Call {
+func (_c *Service_GetGenreByID_Call) RunAndReturn(run func(ctx context.Context, data service.GetGenreByIDRequest) (*service.Genre, int, error)) *Service_GetGenreByID_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -566,8 +566,8 @@ func (_c *Service_GetGenres_Call) RunAndReturn(run func(ctx context.Context, dat
 }
 
 // GetStudioByID provides a mock function for the type Service
-func (_mock *Service) GetStudioByID(ctx context.Context, id int64) (*service.Studio, int, error) {
-	ret := _mock.Called(ctx, id)
+func (_mock *Service) GetStudioByID(ctx context.Context, data service.GetStudioByIDRequest) (*service.Studio, int, error) {
+	ret := _mock.Called(ctx, data)
 
 	if len(ret) == 0 {
 		panic("no return value specified for GetStudioByID")
@@ -576,23 +576,23 @@ func (_mock *Service) GetStudioByID(ctx context.Context, id int64) (*service.Stu
 	var r0 *service.Studio
 	var r1 int
 	var r2 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, int64) (*service.Studio, int, error)); ok {
-		return returnFunc(ctx, id)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, service.GetStudioByIDRequest) (*service.Studio, int, error)); ok {
+		return returnFunc(ctx, data)
 	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, int64) *service.Studio); ok {
-		r0 = returnFunc(ctx, id)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, service.GetStudioByIDRequest) *service.Studio); ok {
+		r0 = returnFunc(ctx, data)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*service.Studio)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context, int64) int); ok {
-		r1 = returnFunc(ctx, id)
+	if returnFunc, ok := ret.Get(1).(func(context.Context, service.GetStudioByIDRequest) int); ok {
+		r1 = returnFunc(ctx, data)
 	} else {
 		r1 = ret.Get(1).(int)
 	}
-	if returnFunc, ok := ret.Get(2).(func(context.Context, int64) error); ok {
-		r2 = returnFunc(ctx, id)
+	if returnFunc, ok := ret.Get(2).(func(context.Context, service.GetStudioByIDRequest) error); ok {
+		r2 = returnFunc(ctx, data)
 	} else {
 		r2 = ret.Error(2)
 	}
@@ -606,20 +606,20 @@ type Service_GetStudioByID_Call struct {
 
 // GetStudioByID is a helper method to define mock.On call
 //   - ctx context.Context
-//   - id int64
-func (_e *Service_Expecter) GetStudioByID(ctx any, id any) *Service_GetStudioByID_Call {
-	return &Service_GetStudioByID_Call{Call: _e.mock.On("GetStudioByID", ctx, id)}
+//   - data service.GetStudioByIDRequest
+func (_e *Service_Expecter) GetStudioByID(ctx any, data any) *Service_GetStudioByID_Call {
+	return &Service_GetStudioByID_Call{Call: _e.mock.On("GetStudioByID", ctx, data)}
 }
 
-func (_c *Service_GetStudioByID_Call) Run(run func(ctx context.Context, id int64)) *Service_GetStudioByID_Call {
+func (_c *Service_GetStudioByID_Call) Run(run func(ctx context.Context, data service.GetStudioByIDRequest)) *Service_GetStudioByID_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
 			arg0 = args[0].(context.Context)
 		}
-		var arg1 int64
+		var arg1 service.GetStudioByIDRequest
 		if args[1] != nil {
-			arg1 = args[1].(int64)
+			arg1 = args[1].(service.GetStudioByIDRequest)
 		}
 		run(
 			arg0,
@@ -634,7 +634,7 @@ func (_c *Service_GetStudioByID_Call) Return(studio *service.Studio, n int, err 
 	return _c
 }
 
-func (_c *Service_GetStudioByID_Call) RunAndReturn(run func(ctx context.Context, id int64) (*service.Studio, int, error)) *Service_GetStudioByID_Call {
+func (_c *Service_GetStudioByID_Call) RunAndReturn(run func(ctx context.Context, data service.GetStudioByIDRequest) (*service.Studio, int, error)) *Service_GetStudioByID_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -878,8 +878,8 @@ func (_c *Service_GetUserAnime_Call) RunAndReturn(run func(ctx context.Context, 
 }
 
 // GetUserAnimeRelations provides a mock function for the type Service
-func (_mock *Service) GetUserAnimeRelations(ctx context.Context, username string) (*service.UserAnimeRelation, int, error) {
-	ret := _mock.Called(ctx, username)
+func (_mock *Service) GetUserAnimeRelations(ctx context.Context, data service.GetUserAnimeRelationsRequest) (*service.UserAnimeRelation, int, error) {
+	ret := _mock.Called(ctx, data)
 
 	if len(ret) == 0 {
 		panic("no return value specified for GetUserAnimeRelations")
@@ -888,23 +888,23 @@ func (_mock *Service) GetUserAnimeRelations(ctx context.Context, username string
 	var r0 *service.UserAnimeRelation
 	var r1 int
 	var r2 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, string) (*service.UserAnimeRelation, int, error)); ok {
-		return returnFunc(ctx, username)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, service.GetUserAnimeRelationsRequest) (*service.UserAnimeRelation, int, error)); ok {
+		return returnFunc(ctx, data)
 	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, string) *service.UserAnimeRelation); ok {
-		r0 = returnFunc(ctx, username)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, service.GetUserAnimeRelationsRequest) *service.UserAnimeRelation); ok {
+		r0 = returnFunc(ctx, data)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*service.UserAnimeRelation)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context, string) int); ok {
-		r1 = returnFunc(ctx, username)
+	if returnFunc, ok := ret.Get(1).(func(context.Context, service.GetUserAnimeRelationsRequest) int); ok {
+		r1 = returnFunc(ctx, data)
 	} else {
 		r1 = ret.Get(1).(int)
 	}
-	if returnFunc, ok := ret.Get(2).(func(context.Context, string) error); ok {
-		r2 = returnFunc(ctx, username)
+	if returnFunc, ok := ret.Get(2).(func(context.Context, service.GetUserAnimeRelationsRequest) error); ok {
+		r2 = returnFunc(ctx, data)
 	} else {
 		r2 = ret.Error(2)
 	}
@@ -918,20 +918,20 @@ type Service_GetUserAnimeRelations_Call struct {
 
 // GetUserAnimeRelations is a helper method to define mock.On call
 //   - ctx context.Context
-//   - username string
-func (_e *Service_Expecter) GetUserAnimeRelations(ctx any, username any) *Service_GetUserAnimeRelations_Call {
-	return &Service_GetUserAnimeRelations_Call{Call: _e.mock.On("GetUserAnimeRelations", ctx, username)}
+//   - data service.GetUserAnimeRelationsRequest
+func (_e *Service_Expecter) GetUserAnimeRelations(ctx any, data any) *Service_GetUserAnimeRelations_Call {
+	return &Service_GetUserAnimeRelations_Call{Call: _e.mock.On("GetUserAnimeRelations", ctx, data)}
 }
 
-func (_c *Service_GetUserAnimeRelations_Call) Run(run func(ctx context.Context, username string)) *Service_GetUserAnimeRelations_Call {
+func (_c *Service_GetUserAnimeRelations_Call) Run(run func(ctx context.Context, data service.GetUserAnimeRelationsRequest)) *Service_GetUserAnimeRelations_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
 			arg0 = args[0].(context.Context)
 		}
-		var arg1 string
+		var arg1 service.GetUserAnimeRelationsRequest
 		if args[1] != nil {
-			arg1 = args[1].(string)
+			arg1 = args[1].(service.GetUserAnimeRelationsRequest)
 		}
 		run(
 			arg0,
@@ -946,7 +946,7 @@ func (_c *Service_GetUserAnimeRelations_Call) Return(userAnimeRelation *service.
 	return _c
 }
 
-func (_c *Service_GetUserAnimeRelations_Call) RunAndReturn(run func(ctx context.Context, username string) (*service.UserAnimeRelation, int, error)) *Service_GetUserAnimeRelations_Call {
+func (_c *Service_GetUserAnimeRelations_Call) RunAndReturn(run func(ctx context.Context, data service.GetUserAnimeRelationsRequest) (*service.UserAnimeRelation, int, error)) *Service_GetUserAnimeRelations_Call {
 	_c.Call.Return(run)
 	return _c
 }

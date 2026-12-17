@@ -61,9 +61,18 @@ func (s *service) GetGenres(ctx context.Context, data GetGenresRequest) ([]Genre
 	}, http.StatusOK, nil
 }
 
+// GetGenreByIDRequest is get genre by id request model.
+type GetGenreByIDRequest struct {
+	ID int64 `validate:"gt=0"`
+}
+
 // GetGenreByID to get genre by id.
-func (s *service) GetGenreByID(ctx context.Context, id int64) (*Genre, int, error) {
-	genre, code, err := s.genre.GetByID(ctx, id)
+func (s *service) GetGenreByID(ctx context.Context, data GetGenreByIDRequest) (*Genre, int, error) {
+	if err := utils.Validate(&data); err != nil {
+		return nil, http.StatusBadRequest, stack.Wrap(ctx, err)
+	}
+
+	genre, code, err := s.genre.GetByID(ctx, data.ID)
 	if err != nil {
 		return nil, code, stack.Wrap(ctx, err)
 	}
@@ -103,17 +112,17 @@ func (s *service) GetGenreHistoriesByID(ctx context.Context, data GetGenreHistor
 		return nil, http.StatusBadRequest, stack.Wrap(ctx, err)
 	}
 
+	if data.EndYear == 0 {
+		data.EndYear = time.Now().Year()
+	}
+
 	if data.StartYear == 0 {
 		switch data.Group {
 		case entity.Yearly:
-			data.StartYear = time.Now().AddDate(-20, 0, 0).Year()
+			data.StartYear = data.EndYear - 20
 		case entity.Monthly:
-			data.StartYear = time.Now().AddDate(-3, 0, 0).Year()
+			data.StartYear = data.EndYear - 3
 		}
-	}
-
-	if data.EndYear == 0 {
-		data.EndYear = time.Now().Year()
 	}
 
 	histories, code, err := s.genre.GetHistories(ctx, entity.GetHistoriesRequest{

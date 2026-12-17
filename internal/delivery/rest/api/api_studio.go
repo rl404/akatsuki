@@ -55,7 +55,7 @@ func (api *API) handleGetStudioByID(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	studio, code, err := api.service.GetStudioByID(r.Context(), id)
+	studio, code, err := api.service.GetStudioByID(r.Context(), service.GetStudioByIDRequest{ID: id})
 	utils.ResponseWithJSON(w, code, studio, stack.Wrap(r.Context(), err))
 }
 

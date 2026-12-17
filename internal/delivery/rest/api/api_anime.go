@@ -105,7 +105,7 @@ func (api *API) HandleGetAnimeByID(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	anime, code, err := api.service.GetAnimeByID(r.Context(), id)
+	anime, code, err := api.service.GetAnimeByID(r.Context(), service.GetAnimeByIDRequest{ID: id})
 	utils.ResponseWithJSON(w, code, anime, stack.Wrap(r.Context(), err))
 }
 

@@ -40,6 +40,11 @@ packages:
       Repository:
         config:
           dir: tests/mocks/domain/user_anime
+  github.com/rl404/akatsuki/internal/domain/mal/repository:
+    interfaces:
+      Repository:
+        config:
+          dir: tests/mocks/domain/mal
   github.com/rl404/fairy/cache:
     interfaces:
       Cacher:

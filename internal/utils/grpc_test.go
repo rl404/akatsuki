@@ -73,8 +73,10 @@ func TestResponseWithGRPC(t *testing.T) {
 }
 
 func TestRecovererGRPC(t *testing.T) {
+	type ctxKey struct{}
+
 	t.Run("returns handler response", func(t *testing.T) {
-		ctx := context.WithValue(context.Background(), "key", "value")
+		ctx := context.WithValue(context.Background(), ctxKey{}, "value")
 		response, err := utils.RecovererGRPC(
 			ctx,
 			"request",
