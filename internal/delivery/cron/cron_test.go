@@ -33,3 +33,7 @@ func (suite *testSuite) SetupSuite() {
 func (suite *testSuite) TearDownSuite() {
 	suite.serviceMock.AssertExpectations(suite.T())
 }
+
+func (suite *testSuite) TestPanic() {
+	cron.New(nil, nil).Fill(1)
+}
