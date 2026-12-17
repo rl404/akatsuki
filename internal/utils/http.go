@@ -46,9 +46,9 @@ func ResponseWithJSON(w http.ResponseWriter, code int, data interface{}, err err
 	_, _ = w.Write(rJSON)
 }
 
-// Recoverer is custom recoverer middleware.
+// HTTPRecoverer is custom http recoverer middleware.
 // Will return 500.
-func Recoverer(next http.Handler) http.Handler {
+func HTTPRecoverer(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		defer func() {
 			if rvr := recover(); rvr != nil {

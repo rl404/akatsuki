@@ -156,7 +156,7 @@ func server() error {
 	utils.Info("http server initialized")
 
 	r := httpServer.Router()
-	r.Use(utils.Recoverer)
+	r.Use(utils.HTTPRecoverer)
 	utils.Info("http server middleware initialized")
 
 	// Register ping route.
@@ -181,7 +181,7 @@ func server() error {
 		Port:    cfg.GRPC.Port,
 		Timeout: cfg.GRPC.Timeout,
 		UnaryInterceptors: []_grpc.UnaryServerInterceptor{
-			utils.RecovererGRPC,
+			utils.GRPCRecoverer,
 			nrMW.NewUnaryGRPC(nrApp),
 			_log.UnaryMiddlewareWithLog(utils.GetLogger()),
 		},

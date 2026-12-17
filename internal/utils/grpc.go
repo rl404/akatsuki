@@ -33,8 +33,8 @@ func ResponseWithGRPC(code int, err error) error {
 	}
 }
 
-// RecovererGRPC is custom recoverer middleware.
-func RecovererGRPC(ctx context.Context, req interface{}, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (_ interface{}, err error) {
+// GRPCRecoverer is custom grpc recoverer middleware.
+func GRPCRecoverer(ctx context.Context, req interface{}, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (_ interface{}, err error) {
 	defer func() {
 		if r := recover(); r != nil {
 			err = stack.Wrap(ctx,

@@ -77,7 +77,7 @@ func TestRecovererGRPC(t *testing.T) {
 
 	t.Run("returns handler response", func(t *testing.T) {
 		ctx := context.WithValue(context.Background(), ctxKey{}, "value")
-		response, err := utils.RecovererGRPC(
+		response, err := utils.GRPCRecoverer(
 			ctx,
 			"request",
 			&grpc.UnaryServerInfo{},
@@ -92,7 +92,7 @@ func TestRecovererGRPC(t *testing.T) {
 	})
 
 	t.Run("preserves handler error", func(t *testing.T) {
-		response, err := utils.RecovererGRPC(
+		response, err := utils.GRPCRecoverer(
 			context.Background(),
 			nil,
 			&grpc.UnaryServerInfo{},
@@ -105,7 +105,7 @@ func TestRecovererGRPC(t *testing.T) {
 	})
 
 	t.Run("recovers panic", func(t *testing.T) {
-		response, err := utils.RecovererGRPC(
+		response, err := utils.GRPCRecoverer(
 			context.Background(),
 			nil,
 			&grpc.UnaryServerInfo{},

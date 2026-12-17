@@ -64,7 +64,7 @@ func TestRecoverer(t *testing.T) {
 		})
 
 		w := testUtils.NewResponseWriter()
-		h := utils.Recoverer(next)
+		h := utils.HTTPRecoverer(next)
 		h.ServeHTTP(w, &http.Request{})
 		assert.Equal(t, http.StatusOK, w.StatusCode)
 		assert.Equal(t, "ok", w.Body.String())
@@ -76,7 +76,7 @@ func TestRecoverer(t *testing.T) {
 		})
 
 		w := testUtils.NewResponseWriter()
-		h := utils.Recoverer(next)
+		h := utils.HTTPRecoverer(next)
 		h.ServeHTTP(w, &http.Request{})
 		assert.Equal(t, http.StatusInternalServerError, w.StatusCode)
 		assert.Equal(t, `{"status":500,"message":"internal server error","data":null,"meta":null}`, w.Body.String())
