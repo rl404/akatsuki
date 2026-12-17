@@ -41,6 +41,8 @@ func (api *API) HandleGetAnime(w http.ResponseWriter, r *http.Request) {
 	status := r.URL.Query().Get("status")
 	season := r.URL.Query().Get("season")
 	seasonYear, _ := strconv.Atoi(r.URL.Query().Get("season_year"))
+	startMean, _ := strconv.ParseFloat(r.URL.Query().Get("start_mean"), 64)
+	endMean, _ := strconv.ParseFloat(r.URL.Query().Get("end_mean"), 64)
 	startAiringYear, _ := strconv.Atoi(r.URL.Query().Get("start_airing_year"))
 	endAiringYear, _ := strconv.Atoi(r.URL.Query().Get("end_airing_year"))
 	genreID, _ := strconv.ParseInt(r.URL.Query().Get("genre_id"), 10, 64)
@@ -48,24 +50,6 @@ func (api *API) HandleGetAnime(w http.ResponseWriter, r *http.Request) {
 	sort := r.URL.Query().Get("sort")
 	page, _ := strconv.Atoi(r.URL.Query().Get("page"))
 	limit, _ := strconv.Atoi(r.URL.Query().Get("limit"))
-
-	var startMean, endMean float64
-	if tmp := r.URL.Query().Get("start_mean"); tmp != "" {
-		tmp2, err := strconv.ParseFloat(tmp, 64)
-		if err != nil {
-			utils.ResponseWithJSON(w, http.StatusBadRequest, nil, stack.Wrap(r.Context(), err, errors.ErrInvalidFormat("start_mean")))
-			return
-		}
-		startMean = tmp2
-	}
-	if tmp := r.URL.Query().Get("end_mean"); tmp != "" {
-		tmp2, err := strconv.ParseFloat(tmp, 64)
-		if err != nil {
-			utils.ResponseWithJSON(w, http.StatusBadRequest, nil, stack.Wrap(r.Context(), err, errors.ErrInvalidFormat("end_mean")))
-			return
-		}
-		endMean = tmp2
-	}
 
 	anime, pagination, code, err := api.service.GetAnime(r.Context(), service.GetAnimeRequest{
 		Title:           title,
@@ -118,7 +102,7 @@ func (api *API) HandleGetAnimeByID(w http.ResponseWriter, r *http.Request) {
 // @failure 404 {object} utils.Response
 // @failure 500 {object} utils.Response
 // @router /anime/{animeID}/update [post]
-func (api *API) handleUpdateAnimeByID(w http.ResponseWriter, r *http.Request) {
+func (api *API) HandleUpdateAnimeByID(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.ParseInt(chi.URLParam(r, "animeID"), 10, 64)
 	if err != nil {
 		utils.ResponseWithJSON(w, http.StatusBadRequest, nil, stack.Wrap(r.Context(), err, errors.ErrInvalidAnimeID))
@@ -141,7 +125,7 @@ func (api *API) handleUpdateAnimeByID(w http.ResponseWriter, r *http.Request) {
 // @failure 404 {object} utils.Response
 // @failure 500 {object} utils.Response
 // @router /anime/{animeID}/history [get]
-func (api *API) handleGetAnimeHistoriesByID(w http.ResponseWriter, r *http.Request) {
+func (api *API) HandleGetAnimeHistoriesByID(w http.ResponseWriter, r *http.Request) {
 	startDate := r.URL.Query().Get("start_date")
 	endDate := r.URL.Query().Get("end_date")
 	group := r.URL.Query().Get("group")

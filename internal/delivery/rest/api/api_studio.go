@@ -23,7 +23,7 @@ import (
 // @failure 400 {object} utils.Response
 // @failure 500 {object} utils.Response
 // @router /studios [get]
-func (api *API) handleGetStudios(w http.ResponseWriter, r *http.Request) {
+func (api *API) HandleGetStudios(w http.ResponseWriter, r *http.Request) {
 	name := r.URL.Query().Get("name")
 	sort := r.URL.Query().Get("sort")
 	page, _ := strconv.Atoi(r.URL.Query().Get("page"))
@@ -48,7 +48,7 @@ func (api *API) handleGetStudios(w http.ResponseWriter, r *http.Request) {
 // @failure 404 {object} utils.Response
 // @failure 500 {object} utils.Response
 // @router /studios/{studioID} [get]
-func (api *API) handleGetStudioByID(w http.ResponseWriter, r *http.Request) {
+func (api *API) HandleGetStudioByID(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.ParseInt(chi.URLParam(r, "studioID"), 10, 64)
 	if err != nil {
 		utils.ResponseWithJSON(w, http.StatusBadRequest, nil, stack.Wrap(r.Context(), err, errors.ErrInvalidStudioID))
@@ -71,7 +71,7 @@ func (api *API) handleGetStudioByID(w http.ResponseWriter, r *http.Request) {
 // @failure 404 {object} utils.Response
 // @failure 500 {object} utils.Response
 // @router /studios/{studioID}/history [get]
-func (api *API) handleGetStudioHistoriesByID(w http.ResponseWriter, r *http.Request) {
+func (api *API) HandleGetStudioHistoriesByID(w http.ResponseWriter, r *http.Request) {
 	startYear, _ := strconv.Atoi(r.URL.Query().Get("start_year"))
 	endYear, _ := strconv.Atoi(r.URL.Query().Get("end_year"))
 	group := r.URL.Query().Get("group")

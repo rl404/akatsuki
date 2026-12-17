@@ -23,7 +23,7 @@ import (
 // @failure 400 {object} utils.Response
 // @failure 500 {object} utils.Response
 // @router /genres [get]
-func (api *API) handleGetGenres(w http.ResponseWriter, r *http.Request) {
+func (api *API) HandleGetGenres(w http.ResponseWriter, r *http.Request) {
 	name := r.URL.Query().Get("name")
 	sort := r.URL.Query().Get("sort")
 	page, _ := strconv.Atoi(r.URL.Query().Get("page"))
@@ -48,7 +48,7 @@ func (api *API) handleGetGenres(w http.ResponseWriter, r *http.Request) {
 // @failure 404 {object} utils.Response
 // @failure 500 {object} utils.Response
 // @router /genres/{genreID} [get]
-func (api *API) handleGetGenreByID(w http.ResponseWriter, r *http.Request) {
+func (api *API) HandleGetGenreByID(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.ParseInt(chi.URLParam(r, "genreID"), 10, 64)
 	if err != nil {
 		utils.ResponseWithJSON(w, http.StatusBadRequest, nil, stack.Wrap(r.Context(), err, errors.ErrInvalidGenreID))
@@ -71,7 +71,7 @@ func (api *API) handleGetGenreByID(w http.ResponseWriter, r *http.Request) {
 // @failure 404 {object} utils.Response
 // @failure 500 {object} utils.Response
 // @router /genres/{genreID}/history [get]
-func (api *API) handleGetGenreHistoriesByID(w http.ResponseWriter, r *http.Request) {
+func (api *API) HandleGetGenreHistoriesByID(w http.ResponseWriter, r *http.Request) {
 	startYear, _ := strconv.Atoi(r.URL.Query().Get("start_year"))
 	endYear, _ := strconv.Atoi(r.URL.Query().Get("end_year"))
 	group := r.URL.Query().Get("group")

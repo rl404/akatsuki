@@ -38,19 +38,19 @@ func (api *API) Register(r chi.Router, nrApp *newrelic.Application) {
 
 		r.Get("/anime", api.HandleGetAnime)
 		r.Get("/anime/{animeID}", api.HandleGetAnimeByID)
-		r.Post("/anime/{animeID}/update", api.handleUpdateAnimeByID)
-		r.Get("/anime/{animeID}/history", api.handleGetAnimeHistoriesByID)
+		r.Post("/anime/{animeID}/update", api.HandleUpdateAnimeByID)
+		r.Get("/anime/{animeID}/history", api.HandleGetAnimeHistoriesByID)
 
-		r.Get("/genres", api.handleGetGenres)
-		r.Get("/genres/{genreID}", api.handleGetGenreByID)
-		r.Get("/genres/{genreID}/history", api.handleGetGenreHistoriesByID)
+		r.Get("/genres", api.HandleGetGenres)
+		r.Get("/genres/{genreID}", api.HandleGetGenreByID)
+		r.Get("/genres/{genreID}/history", api.HandleGetGenreHistoriesByID)
 
-		r.Get("/studios", api.handleGetStudios)
-		r.Get("/studios/{studioID}", api.handleGetStudioByID)
-		r.Get("/studios/{studioID}/history", api.handleGetStudioHistoriesByID)
+		r.Get("/studios", api.HandleGetStudios)
+		r.Get("/studios/{studioID}", api.HandleGetStudioByID)
+		r.Get("/studios/{studioID}/history", api.HandleGetStudioHistoriesByID)
 
-		r.Get("/user/{username}/anime", api.handleGetUserAnime)
-		r.Get("/user/{username}/anime/relations", api.handleGetUserAnimeRelations)
-		r.Post("/user/{username}/update", api.handleUpdateUserAnime)
+		r.Get("/user/{username}/anime", api.HandleGetUserAnime)
+		r.Get("/user/{username}/anime/relations", api.HandleGetUserAnimeRelations)
+		r.Post("/user/{username}/update", api.HandleUpdateUserAnime)
 	})
 }
