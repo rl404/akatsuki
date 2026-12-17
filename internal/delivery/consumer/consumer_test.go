@@ -29,7 +29,7 @@ func TestConsumer(t *testing.T) {
 
 func (suite *testSuite) SetupSuite() {
 	suite.pubsubMock = new(mockPubsub.PubSub)
-	suite.pubsubMock.On("Use", mock.Anything).Twice()
+	suite.pubsubMock.On("Use", mock.Anything).Times(3)
 	suite.serviceMock = new(mockService.Service)
 	suite.consumer = consumer.New(suite.serviceMock, suite.pubsubMock, "topic")
 }
