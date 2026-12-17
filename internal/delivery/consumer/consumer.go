@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 
-	"github.com/newrelic/go-agent/v3/newrelic"
 	"github.com/rl404/akatsuki/internal/domain/publisher/entity"
 	"github.com/rl404/akatsuki/internal/service"
 	"github.com/rl404/akatsuki/internal/utils"
@@ -37,7 +36,7 @@ func New(service service.Service, ps pubsub.PubSub, topic string) *Consumer {
 }
 
 // Subscribe to start subscribing to topic.
-func (c *Consumer) Subscribe(nrApp *newrelic.Application) error {
+func (c *Consumer) Subscribe() error {
 	return c.pubsub.Subscribe(context.Background(), c.topic, func(ctx context.Context, message []byte) error {
 		var msg entity.Message
 		if err := json.Unmarshal(message, &msg); err != nil {

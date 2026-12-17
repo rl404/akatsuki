@@ -111,7 +111,7 @@ func consumer() error {
 	signal.Notify(sigChan, syscall.SIGHUP, syscall.SIGINT, syscall.SIGTERM, syscall.SIGQUIT)
 
 	// Start subscribe.
-	if err := consumer.Subscribe(nrApp); err != nil {
+	if err := consumer.Subscribe(); err != nil {
 		return err
 	}
 
