@@ -3,6 +3,7 @@ package api_test
 import (
 	"context"
 	"net/http"
+	"net/http/httptest"
 	"net/url"
 
 	"github.com/rl404/akatsuki/internal/domain/anime/entity"
@@ -92,9 +93,9 @@ func (suite *testSuite) TestHandleGetAnime() {
 				suite.serviceMock.On("GetAnime", test.serviceParams...).Return(test.serviceReturns...).Once()
 			}
 
-			w := testUtils.NewResponseWriter()
+			w := httptest.NewRecorder()
 			suite.api.HandleGetAnime(w, req)
-			suite.Equal(test.expectedCode, w.StatusCode)
+			suite.Equal(test.expectedCode, w.Code)
 			suite.Equal(test.expectedBody, w.Body.String())
 		})
 	}
@@ -149,9 +150,9 @@ func (suite *testSuite) TestHandleGetAnimeByID() {
 				suite.serviceMock.On("GetAnimeByID", test.serviceParams...).Return(test.serviceReturns...).Once()
 			}
 
-			w := testUtils.NewResponseWriter()
+			w := httptest.NewRecorder()
 			suite.api.HandleGetAnimeByID(w, req)
-			suite.Equal(test.expectedCode, w.StatusCode)
+			suite.Equal(test.expectedCode, w.Code)
 			suite.Equal(test.expectedBody, w.Body.String())
 		})
 	}
@@ -206,9 +207,9 @@ func (suite *testSuite) TestHandleUpdateAnimeByID() {
 				suite.serviceMock.On("UpdateAnimeByID", test.serviceParams...).Return(test.serviceReturns...).Once()
 			}
 
-			w := testUtils.NewResponseWriter()
+			w := httptest.NewRecorder()
 			suite.api.HandleUpdateAnimeByID(w, req)
-			suite.Equal(test.expectedCode, w.StatusCode)
+			suite.Equal(test.expectedCode, w.Code)
 			suite.Equal(test.expectedBody, w.Body.String())
 		})
 	}
@@ -283,9 +284,9 @@ func (suite *testSuite) TestHandleGetAnimeHistoriesByID() {
 				suite.serviceMock.On("GetAnimeHistoriesByID", test.serviceParams...).Return(test.serviceReturns...).Once()
 			}
 
-			w := testUtils.NewResponseWriter()
+			w := httptest.NewRecorder()
 			suite.api.HandleGetAnimeHistoriesByID(w, req)
-			suite.Equal(test.expectedCode, w.StatusCode)
+			suite.Equal(test.expectedCode, w.Code)
 			suite.Equal(test.expectedBody, w.Body.String())
 		})
 	}

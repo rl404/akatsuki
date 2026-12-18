@@ -3,6 +3,7 @@ package api_test
 import (
 	"context"
 	"net/http"
+	"net/http/httptest"
 	"net/url"
 
 	"github.com/rl404/akatsuki/internal/domain/studio/entity"
@@ -69,9 +70,9 @@ func (suite *testSuite) TestHandleGetStudios() {
 				suite.serviceMock.On("GetStudios", test.serviceParams...).Return(test.serviceReturns...).Once()
 			}
 
-			w := testUtils.NewResponseWriter()
+			w := httptest.NewRecorder()
 			suite.api.HandleGetStudios(w, req)
-			suite.Equal(test.expectedCode, w.StatusCode)
+			suite.Equal(test.expectedCode, w.Code)
 			suite.Equal(test.expectedBody, w.Body.String())
 		})
 	}
@@ -126,9 +127,9 @@ func (suite *testSuite) TestHandleGetStudioByID() {
 				suite.serviceMock.On("GetStudioByID", test.serviceParams...).Return(test.serviceReturns...).Once()
 			}
 
-			w := testUtils.NewResponseWriter()
+			w := httptest.NewRecorder()
 			suite.api.HandleGetStudioByID(w, req)
-			suite.Equal(test.expectedCode, w.StatusCode)
+			suite.Equal(test.expectedCode, w.Code)
 			suite.Equal(test.expectedBody, w.Body.String())
 		})
 	}
@@ -203,9 +204,9 @@ func (suite *testSuite) TestHandleGetStudioHistoriesByID() {
 				suite.serviceMock.On("GetStudioHistoriesByID", test.serviceParams...).Return(test.serviceReturns...).Once()
 			}
 
-			w := testUtils.NewResponseWriter()
+			w := httptest.NewRecorder()
 			suite.api.HandleGetStudioHistoriesByID(w, req)
-			suite.Equal(test.expectedCode, w.StatusCode)
+			suite.Equal(test.expectedCode, w.Code)
 			suite.Equal(test.expectedBody, w.Body.String())
 		})
 	}

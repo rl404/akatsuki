@@ -3,6 +3,7 @@ package api_test
 import (
 	"context"
 	"net/http"
+	"net/http/httptest"
 	"net/url"
 
 	"github.com/rl404/akatsuki/internal/domain/genre/entity"
@@ -69,9 +70,9 @@ func (suite *testSuite) TestHandleGetGenres() {
 				suite.serviceMock.On("GetGenres", test.serviceParams...).Return(test.serviceReturns...).Once()
 			}
 
-			w := testUtils.NewResponseWriter()
+			w := httptest.NewRecorder()
 			suite.api.HandleGetGenres(w, req)
-			suite.Equal(test.expectedCode, w.StatusCode)
+			suite.Equal(test.expectedCode, w.Code)
 			suite.Equal(test.expectedBody, w.Body.String())
 		})
 	}
@@ -126,9 +127,9 @@ func (suite *testSuite) TestHandleGetGenreByID() {
 				suite.serviceMock.On("GetGenreByID", test.serviceParams...).Return(test.serviceReturns...).Once()
 			}
 
-			w := testUtils.NewResponseWriter()
+			w := httptest.NewRecorder()
 			suite.api.HandleGetGenreByID(w, req)
-			suite.Equal(test.expectedCode, w.StatusCode)
+			suite.Equal(test.expectedCode, w.Code)
 			suite.Equal(test.expectedBody, w.Body.String())
 		})
 	}
@@ -203,9 +204,9 @@ func (suite *testSuite) TestHandleGetGenreHistoriesByID() {
 				suite.serviceMock.On("GetGenreHistoriesByID", test.serviceParams...).Return(test.serviceReturns...).Once()
 			}
 
-			w := testUtils.NewResponseWriter()
+			w := httptest.NewRecorder()
 			suite.api.HandleGetGenreHistoriesByID(w, req)
-			suite.Equal(test.expectedCode, w.StatusCode)
+			suite.Equal(test.expectedCode, w.Code)
 			suite.Equal(test.expectedBody, w.Body.String())
 		})
 	}

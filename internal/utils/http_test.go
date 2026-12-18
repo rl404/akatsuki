@@ -2,10 +2,10 @@ package utils_test
 
 import (
 	"net/http"
+	"net/http/httptest"
 	"testing"
 
 	"github.com/rl404/akatsuki/internal/utils"
-	testUtils "github.com/rl404/akatsuki/tests/utils"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -47,10 +47,10 @@ func TestResponseWithJSON(t *testing.T) {
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			w := testUtils.NewResponseWriter()
+			w := httptest.NewRecorder()
 			utils.ResponseWithJSON(w, test.code, test.data, test.err, test.meta...)
-			assert.Equal(t, test.expectedHeader, w.Headers)
-			assert.Equal(t, test.expectedCode, w.StatusCode)
+			assert.Equal(t, test.expectedHeader, w.Header())
+			assert.Equal(t, test.expectedCode, w.Code)
 			assert.Equal(t, test.expectedBody, w.Body.String())
 		})
 	}
@@ -63,10 +63,10 @@ func TestRecoverer(t *testing.T) {
 			w.Write([]byte("ok"))
 		})
 
-		w := testUtils.NewResponseWriter()
+		w := httptest.NewRecorder()
 		h := utils.HTTPRecoverer(next)
 		h.ServeHTTP(w, &http.Request{})
-		assert.Equal(t, http.StatusOK, w.StatusCode)
+		assert.Equal(t, http.StatusOK, w.Code)
 		assert.Equal(t, "ok", w.Body.String())
 	})
 
@@ -75,10 +75,10 @@ func TestRecoverer(t *testing.T) {
 			panic("unexpected panic")
 		})
 
-		w := testUtils.NewResponseWriter()
+		w := httptest.NewRecorder()
 		h := utils.HTTPRecoverer(next)
 		h.ServeHTTP(w, &http.Request{})
-		assert.Equal(t, http.StatusInternalServerError, w.StatusCode)
+		assert.Equal(t, http.StatusInternalServerError, w.Code)
 		assert.Equal(t, `{"status":500,"message":"internal server error","data":null,"meta":null}`, w.Body.String())
 	})
 }
