@@ -362,16 +362,16 @@ func (sql *SQL) DeleteByID(ctx context.Context, id int64) (int, error) {
 // GetHistories to get histories.
 func (sql *SQL) GetHistories(ctx context.Context, data entity.GetHistoriesRequest) ([]entity.History, int, error) {
 	selects := []string{
-		"round(avg(mean),2) as mean",
-		"floor(avg(rank)) as rank",
-		"floor(avg(popularity)) as popularity",
-		"floor(avg(member)) as member",
-		"floor(avg(voter)) as voter",
-		"floor(avg(user_watching)) as user_watching",
-		"floor(avg(user_completed)) as user_completed",
-		"floor(avg(user_on_hold)) as user_on_hold",
-		"floor(avg(user_dropped)) as user_dropped",
-		"floor(avg(user_planned)) as user_planned",
+		`round(avg("mean"),2) as "mean"`,
+		`floor(avg("rank")) as "rank"`,
+		`floor(avg("popularity")) as "popularity"`,
+		`floor(avg("member")) as "member"`,
+		`floor(avg("voter")) as "voter"`,
+		`floor(avg("user_watching")) as "user_watching"`,
+		`floor(avg("user_completed")) as "user_completed"`,
+		`floor(avg("user_on_hold")) as "user_on_hold"`,
+		`floor(avg("user_dropped")) as "user_dropped"`,
+		`floor(avg("user_planned")) as "user_planned"`,
 	}
 
 	query := sql.db.WithContext(ctx).Model(&animeStatsHistory{}).Where("anime_id = ?", data.AnimeID)
