@@ -24,7 +24,7 @@ func TestAPI(t *testing.T) {
 
 func (suite *testSuite) SetupSuite() {
 	suite.serviceMock = new(mockService.Service)
-	suite.api = api.New(suite.serviceMock)
+	suite.api = api.New(suite.serviceMock, nil)
 }
 
 func (suite *testSuite) TearDownSuite() {
@@ -32,5 +32,5 @@ func (suite *testSuite) TearDownSuite() {
 }
 
 func (suite *testSuite) TestRegister() {
-	suite.api.Register(chi.NewMux(), nil)
+	suite.api.Register(chi.NewMux())
 }

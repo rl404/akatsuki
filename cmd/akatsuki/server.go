@@ -168,7 +168,7 @@ func server() error {
 	utils.Info("http route swagger initialized")
 
 	// Register api route.
-	httpAPI.New(service).Register(r, nrApp)
+	httpAPI.New(service, nrApp).Register(r)
 	utils.Info("http route api initialized")
 
 	// Run web server.
