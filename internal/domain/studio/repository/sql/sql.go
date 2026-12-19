@@ -50,15 +50,23 @@ type studio struct {
 
 // Get to get list.
 func (sql *SQL) Get(ctx context.Context, data entity.GetRequest) ([]*entity.Studio, int, int, error) {
-	query := sql.db.
-		Select("g.id, g.name, count(*) as count, round(avg(nullif(a.mean, 0)),2) as mean, sum(a.member) as member").
-		Table("studio as g").
-		Joins("left join anime_studio ag on ag.studio_id = g.id").
-		Joins("left join anime a on a.id = ag.anime_id").
-		Group("g.id, g.name")
+	subStudioQuery := sql.db.WithContext(ctx).Select("id").Table("studio")
+
+	subAnimeStudioQuery := sql.db.WithContext(ctx).
+		Select("ast.studio_id, count(*) as count, round(avg(nullif(a.mean, 0)),2) as mean, sum(a.member) as member").
+		Table("anime_studio as ast").
+		Joins("join anime a on a.id = ast.anime_id").
+		Where("ast.studio_id in (?)", subStudioQuery).
+		Group("ast.studio_id")
+
+	query := sql.db.WithContext(ctx).
+		Select("id, name, coalesce(count,0) as count, coalesce(mean,0) as mean, coalesce(member,0) as member").
+		Table("studio st").
+		Joins("left join (?) ast on ast.studio_id = st.id", subAnimeStudioQuery)
 
 	if data.Name != "" {
-		query = query.Where("lower(g.name) like ?", "%"+data.Name+"%")
+		subStudioQuery = subStudioQuery.Where("lower(name) like ?", "%"+data.Name+"%")
+		query = query.Where("lower(name) like ?", "%"+data.Name+"%")
 	}
 
 	var studios []studio
