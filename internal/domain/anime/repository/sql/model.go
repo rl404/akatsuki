@@ -58,7 +58,7 @@ type Anime struct {
 // AnimeGenre is anime_genre database model.
 type AnimeGenre struct {
 	AnimeID int64 `gorm:"primaryKey"`
-	GenreID int64 `gorm:"primaryKey"`
+	GenreID int64 `gorm:"primaryKey;index"`
 }
 
 // AnimePicture is anime_picture database model.
@@ -77,7 +77,7 @@ type AnimeRelated struct {
 // AnimeStudio is anime_studio database model.
 type AnimeStudio struct {
 	AnimeID  int64 `gorm:"primaryKey"`
-	StudioID int64 `gorm:"primaryKey"`
+	StudioID int64 `gorm:"primaryKey;index"`
 }
 
 // AnimeStatsHistory is anime_stats_history database model.
