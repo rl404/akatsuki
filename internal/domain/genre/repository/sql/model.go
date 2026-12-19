@@ -65,14 +65,5 @@ func (sql *SQL) convertSort(sort entity.Sort) string {
 		sort, suffix = sort[1:], "desc"
 	}
 
-	switch sort {
-	case entity.SortNameAsc:
-		return fmt.Sprintf("lower(g.name) %s", suffix)
-	case entity.SortMeanAsc:
-		return fmt.Sprintf("avg(nullif(a.mean, 0)) = 0 nulls last, %s %s", strings.ToLower(string(sort)), suffix)
-	case entity.SortMemberAsc:
-		return fmt.Sprintf("sum(a.member) = 0 nulls last, %s %s", strings.ToLower(string(sort)), suffix)
-	default:
-		return fmt.Sprintf("%s %s", strings.ToLower(string(sort)), suffix)
-	}
+	return fmt.Sprintf("%s %s", strings.ToLower(string(sort)), suffix)
 }
