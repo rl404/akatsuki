@@ -45,18 +45,10 @@ func GetDB(cfg *config) (*gorm.DB, error) {
 		return nil, err
 	}
 
-	if err := migrateDB(db); err != nil {
-		return nil, err
-	}
-
-	if err := TruncateDB(db); err != nil {
-		return nil, err
-	}
-
 	return db, nil
 }
 
-func migrateDB(db *gorm.DB) error {
+func MigrateTables(db *gorm.DB) error {
 	return db.AutoMigrate(
 		animeSQL.Anime{},
 		animeSQL.AnimeGenre{},
@@ -71,44 +63,17 @@ func migrateDB(db *gorm.DB) error {
 	)
 }
 
-func TruncateDB(db *gorm.DB) error {
-	tx := db.Begin()
-	if tx.Error != nil {
-		return tx.Error
-	}
-	defer tx.Rollback()
-
-	if err := tx.Unscoped().Delete(&animeSQL.Anime{}).Error; err != nil {
-		return err
-	}
-
-	if err := tx.Unscoped().Delete(&animeSQL.AnimeGenre{}).Error; err != nil {
-		return err
-	}
-
-	if err := tx.Unscoped().Delete(&animeSQL.AnimePicture{}).Error; err != nil {
-		return err
-	}
-
-	if err := tx.Unscoped().Delete(&animeSQL.AnimeRelated{}).Error; err != nil {
-		return err
-	}
-
-	if err := tx.Unscoped().Delete(&animeSQL.AnimeStudio{}).Error; err != nil {
-		return err
-	}
-
-	if err := tx.Unscoped().Delete(&animeSQL.AnimeStatsHistory{}).Error; err != nil {
-		return err
-	}
-
-	if err := tx.Unscoped().Delete(&genreSQL.Genre{}).Error; err != nil {
-		return err
-	}
-
-	if err := tx.Unscoped().Delete(&studioSQL.Studio{}).Error; err != nil {
-		return err
-	}
-
-	return tx.Commit().Error
+func DropTables(db *gorm.DB) error {
+	return db.Migrator().DropTable(
+		animeSQL.Anime{},
+		animeSQL.AnimeGenre{},
+		animeSQL.AnimePicture{},
+		animeSQL.AnimeRelated{},
+		animeSQL.AnimeStudio{},
+		animeSQL.AnimeStatsHistory{},
+		genreSQL.Genre{},
+		studioSQL.Studio{},
+		userAnimeSQL.UserAnime{},
+		emptyIDSQL.EmptyID{},
+	)
 }

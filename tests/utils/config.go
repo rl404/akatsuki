@@ -14,7 +14,9 @@ type config struct {
 	Cache  cacheConfig  `envconfig:"CACHE"`
 	DB     dbConfig     `envconfig:"DB"`
 	PubSub pubsubConfig `envconfig:"PUBSUB"`
+	Mal    malConfig    `envconfig:"MAL"`
 	Cron   cronConfig   `envconfig:"CRON"`
+	Log    logConfig    `envconfig:"LOG"`
 }
 
 type cacheConfig struct {
@@ -41,6 +43,10 @@ type pubsubConfig struct {
 	Password string `envconfig:"PASSWORD"`
 }
 
+type malConfig struct {
+	ClientID string `envconfig:"CLIENT_ID" validate:"required" mod:"no_space"`
+}
+
 type cronConfig struct {
 	UpdateLimit  int `envconfig:"UPDATE_LIMIT" validate:"required,gte=0" mod:"default=10"`
 	FillLimit    int `envconfig:"FILL_LIMIT" validate:"required,gte=0" mod:"default=30"`
@@ -50,9 +56,15 @@ type cronConfig struct {
 	UserAnimeAge int `envconfig:"USER_ANIME_AGE" validate:"required,gt=0" mod:"default=7"` // days
 }
 
+type logConfig struct {
+	Level utils.LogLevel `envconfig:"LEVEL" default:"-1"`
+	JSON  bool           `envconfig:"JSON" default:"false"`
+	Color bool           `envconfig:"COLOR" default:"true"`
+}
+
 const envPath = ".env"
 const envPrefix = "AKATSUKI_TEST"
-const pubsubTopic = "akatsuki-pubsub-test"
+const PubsubTopic = "akatsuki-pubsub-test"
 
 func getRepoPath() string {
 	re := regexp.MustCompile(`^(.*akatsuki)`)
@@ -72,6 +84,8 @@ func GetConfig() (*config, error) {
 	if err := utils.Validate(&cfg); err != nil {
 		return nil, err
 	}
+
+	utils.InitLog(cfg.Log.Level, cfg.Log.JSON, cfg.Log.Color)
 
 	return &cfg, nil
 }
