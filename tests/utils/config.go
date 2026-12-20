@@ -57,9 +57,9 @@ type cronConfig struct {
 }
 
 type logConfig struct {
-	Level utils.LogLevel `envconfig:"LEVEL" default:"-1"`
-	JSON  bool           `envconfig:"JSON" default:"false"`
-	Color bool           `envconfig:"COLOR" default:"true"`
+	Level utils.LogLevel `envconfig:"LEVEL" default:"7"`
+	JSON  bool           `envconfig:"JSON" default:"true"`
+	Color bool           `envconfig:"COLOR" default:"false"`
 }
 
 const envPath = ".env"
