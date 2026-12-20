@@ -1,7 +1,7 @@
 services:
   akatsuki-lint:
     container_name: akatsuki-lint
-    image: golangci/golangci-lint:v2.15.0
+    image: golangci/golangci-lint:v2.16.0
     working_dir: /akatsuki
     command: make lint
     environment:
