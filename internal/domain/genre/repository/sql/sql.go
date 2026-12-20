@@ -49,16 +49,25 @@ type genre struct {
 }
 
 // Get to get list.
+// nolint:staticcheck
 func (sql *SQL) Get(ctx context.Context, data entity.GetRequest) ([]*entity.Genre, int, int, error) {
-	query := sql.db.
-		Select("g.id, g.name, count(*) as count, round(avg(nullif(a.mean, 0)),2) as mean, sum(a.member) as member").
-		Table("genre as g").
-		Joins("left join anime_genre ag on ag.genre_id = g.id").
-		Joins("left join anime a on a.id = ag.anime_id").
-		Group("g.id, g.name")
+	subGenreQuery := sql.db.WithContext(ctx).Select("id").Table("genre")
+
+	subAnimeGenreQuery := sql.db.WithContext(ctx).
+		Select("ag.genre_id, count(*) as count, round(avg(nullif(a.mean, 0)),2) as mean, sum(a.member) as member").
+		Table("anime_genre as ag").
+		Joins("join anime a on a.id = ag.anime_id").
+		Where("ag.genre_id in (?)", subGenreQuery).
+		Group("ag.genre_id")
+
+	query := sql.db.WithContext(ctx).
+		Select("id, name, coalesce(count,0) as count, coalesce(mean,0) as mean, coalesce(member,0) as member").
+		Table("genre st").
+		Joins("left join (?) ag on ag.genre_id = st.id", subAnimeGenreQuery)
 
 	if data.Name != "" {
-		query = query.Where("lower(g.name) like ?", "%"+data.Name+"%")
+		subGenreQuery = subGenreQuery.Where("lower(name) like ?", "%"+data.Name+"%")
+		query = query.Where("lower(name) like ?", "%"+data.Name+"%")
 	}
 
 	var genres []genre
@@ -115,12 +124,12 @@ func (sql *SQL) GetByID(ctx context.Context, id int64) (*entity.Genre, int, erro
 // GetHistories to get histories.
 func (sql *SQL) GetHistories(ctx context.Context, data entity.GetHistoriesRequest) ([]entity.History, int, error) {
 	selects := []string{
-		"round(avg(nullif(a.mean, 0)),2) as mean",
-		"floor(avg(nullif(a.rank, 0))) as rank",
-		"floor(avg(nullif(a.popularity, 0))) as popularity",
-		"sum(a.member) as member",
-		"sum(a.voter) as voter",
-		"count(*) as count",
+		`round(avg(nullif(a.mean, 0)),2) as "mean"`,
+		`floor(avg(nullif(a.rank, 0))) as "rank"`,
+		`floor(avg(nullif(a.popularity, 0))) as "popularity"`,
+		`sum(a.member) as "member"`,
+		`sum(a.voter) as "voter"`,
+		`count(*) as "count"`,
 	}
 
 	query := sql.db.WithContext(ctx).

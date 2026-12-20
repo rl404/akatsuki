@@ -60,7 +60,7 @@ func AnimeFromMal(ctx context.Context, anime *nagato.Anime) Anime {
 			Year:  anime.EndDate.Year,
 		},
 		Synopsis: anime.Synopsis,
-		NSFW:     anime.NSFW != "white",
+		NSFW:     anime.NSFW == nagato.NsfwBlack || anime.NSFW == nagato.NsfwGray,
 		Type:     malToType(anime.MediaType),
 		Status:   malToStatus(anime.Status),
 		Episode: Episode{

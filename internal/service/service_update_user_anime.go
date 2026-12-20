@@ -46,7 +46,7 @@ func (s *service) updateUserAnime(ctx context.Context, username, status string) 
 			ids = append(ids, int64(a.Anime.ID))
 
 			// Update user anime data.
-			if code, err := s.userAnime.Update(ctx, userEntity.UserAnimeFromMal(ctx, username, a)); err != nil {
+			if code, err := s.userAnime.Update(ctx, userEntity.UserAnimeFromMal(username, a)); err != nil {
 				return code, stack.Wrap(ctx, err)
 			}
 

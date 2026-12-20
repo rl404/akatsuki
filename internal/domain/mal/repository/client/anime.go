@@ -10,7 +10,7 @@ import (
 
 // GetAnimeByID to get anime by id.
 func (c *Client) GetAnimeByID(ctx context.Context, id int) (*nagato.Anime, int, error) {
-	anime, code, err := c.client.GetAnimeDetailsWithContext(ctx, id,
+	anime, code, err := c.Client.GetAnimeDetailsWithContext(ctx, id,
 		nagato.AnimeFieldAlternativeTitles,
 		nagato.AnimeFieldStartDate,
 		nagato.AnimeFieldEndDate,

@@ -35,8 +35,28 @@ packages:
       Repository:
         config:
           dir: tests/mocks/domain/studio
+  github.com/rl404/akatsuki/internal/domain/user_anime/repository:
+    interfaces:
+      Repository:
+        config:
+          dir: tests/mocks/domain/user_anime
+  github.com/rl404/akatsuki/internal/domain/mal/repository:
+    interfaces:
+      Repository:
+        config:
+          dir: tests/mocks/domain/mal
   github.com/rl404/fairy/cache:
     interfaces:
       Cacher:
         config:
           dir: tests/mocks/cacher
+  github.com/rl404/fairy/pubsub:
+    interfaces:
+      PubSub:
+        config:
+          dir: tests/mocks/pubsub
+  github.com/rl404/fairy/log:
+    interfaces:
+      Logger:
+        config:
+          dir: tests/mocks/log

@@ -22,7 +22,7 @@ import (
 // @failure 404 {object} utils.Response
 // @failure 500 {object} utils.Response
 // @router /user/{username}/anime [get]
-func (api *API) handleGetUserAnime(w http.ResponseWriter, r *http.Request) {
+func (api *API) HandleGetUserAnime(w http.ResponseWriter, r *http.Request) {
 	username := chi.URLParam(r, "username")
 	page, _ := strconv.Atoi(r.URL.Query().Get("page"))
 	limit, _ := strconv.Atoi(r.URL.Query().Get("limit"))
@@ -46,9 +46,9 @@ func (api *API) handleGetUserAnime(w http.ResponseWriter, r *http.Request) {
 // @failure 404 {object} utils.Response
 // @failure 500 {object} utils.Response
 // @router /user/{username}/anime/relations [get]
-func (api *API) handleGetUserAnimeRelations(w http.ResponseWriter, r *http.Request) {
+func (api *API) HandleGetUserAnimeRelations(w http.ResponseWriter, r *http.Request) {
 	username := chi.URLParam(r, "username")
-	relations, code, err := api.service.GetUserAnimeRelations(r.Context(), username)
+	relations, code, err := api.service.GetUserAnimeRelations(r.Context(), service.GetUserAnimeRelationsRequest{Username: username})
 	utils.ResponseWithJSON(w, code, relations, stack.Wrap(r.Context(), err))
 }
 
@@ -61,7 +61,7 @@ func (api *API) handleGetUserAnimeRelations(w http.ResponseWriter, r *http.Reque
 // @failure 404 {object} utils.Response
 // @failure 500 {object} utils.Response
 // @router /user/{username}/update [post]
-func (api *API) handleUpdateUserAnime(w http.ResponseWriter, r *http.Request) {
+func (api *API) HandleUpdateUserAnime(w http.ResponseWriter, r *http.Request) {
 	username := chi.URLParam(r, "username")
 	code, err := api.service.UpdateUserAnime(r.Context(), username)
 	utils.ResponseWithJSON(w, code, nil, stack.Wrap(r.Context(), err))

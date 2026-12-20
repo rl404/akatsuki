@@ -61,9 +61,18 @@ func (s *service) GetStudios(ctx context.Context, data GetStudiosRequest) ([]Stu
 	}, http.StatusOK, nil
 }
 
+// GetStudioByIDRequest is get studio by id request model.
+type GetStudioByIDRequest struct {
+	ID int64 `validate:"gt=0"`
+}
+
 // GetStudioByID to get studio by id.
-func (s *service) GetStudioByID(ctx context.Context, id int64) (*Studio, int, error) {
-	studio, code, err := s.studio.GetByID(ctx, id)
+func (s *service) GetStudioByID(ctx context.Context, data GetStudioByIDRequest) (*Studio, int, error) {
+	if err := utils.Validate(&data); err != nil {
+		return nil, http.StatusBadRequest, stack.Wrap(ctx, err)
+	}
+
+	studio, code, err := s.studio.GetByID(ctx, data.ID)
 	if err != nil {
 		return nil, code, stack.Wrap(ctx, err)
 	}
@@ -103,17 +112,17 @@ func (s *service) GetStudioHistoriesByID(ctx context.Context, data GetStudioHist
 		return nil, http.StatusBadRequest, stack.Wrap(ctx, err)
 	}
 
+	if data.EndYear == 0 {
+		data.EndYear = time.Now().Year()
+	}
+
 	if data.StartYear == 0 {
 		switch data.Group {
 		case entity.Yearly:
-			data.StartYear = time.Now().AddDate(-20, 0, 0).Year()
+			data.StartYear = data.EndYear - 20
 		case entity.Monthly:
-			data.StartYear = time.Now().AddDate(-3, 0, 0).Year()
+			data.StartYear = data.EndYear - 3
 		}
-	}
-
-	if data.EndYear == 0 {
-		data.EndYear = time.Now().Year()
 	}
 
 	histories, code, err := s.studio.GetHistories(ctx, entity.GetHistoriesRequest{

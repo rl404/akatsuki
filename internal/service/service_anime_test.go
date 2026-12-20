@@ -2,8 +2,8 @@ package service_test
 
 import (
 	"context"
-	_errors "errors"
 	"net/http"
+	"time"
 
 	"github.com/rl404/akatsuki/internal/domain/anime/entity"
 	entityGenre "github.com/rl404/akatsuki/internal/domain/genre/entity"
@@ -14,7 +14,6 @@ import (
 
 func (suite *testSuite) TestGetAnime() {
 	ctx := context.Background()
-	errDummy := _errors.New("dummy error")
 
 	tests := []struct {
 		name               string
@@ -65,29 +64,21 @@ func (suite *testSuite) TestGetAnime() {
 				suite.animeMock.On("Get", test.repoParams...).Return(test.repoReturn...).Once()
 			}
 
-			s := service.New(suite.animeMock, nil, nil, nil, nil, nil, nil)
-
-			data, pagination, code, err := s.GetAnime(ctx, test.param)
+			data, pagination, code, err := suite.service.GetAnime(ctx, test.param)
 			suite.Equal(test.expectedReturn, data)
 			suite.Equal(test.expectedPagination, pagination)
 			suite.Equal(test.expectedCode, code)
-
-			if test.expectedError != nil {
-				suite.ErrorContains(test.expectedError, err.Error())
-			} else {
-				suite.Nil(err)
-			}
+			suite.Equal(test.expectedError, err)
 		})
 	}
 }
 
 func (suite *testSuite) TestGetAnimeByID() {
 	ctx := context.Background()
-	errDummy := _errors.New("dummy error")
 
 	tests := []struct {
 		name                string
-		param               int64
+		param               service.GetAnimeByIDRequest
 		repoEmptyIDCalled   bool
 		repoEmptyIDParams   []interface{}
 		repoEmptyIDReturn   []interface{}
@@ -111,15 +102,15 @@ func (suite *testSuite) TestGetAnimeByID() {
 		expectedError       error
 	}{
 		{
-			name:           "invalid-id",
-			param:          -1,
+			name:           "error-validate",
+			param:          service.GetAnimeByIDRequest{ID: -1},
 			expectedReturn: nil,
 			expectedCode:   http.StatusBadRequest,
-			expectedError:  errors.ErrInvalidAnimeID,
+			expectedError:  errors.ErrGTField("id", "0"),
 		},
 		{
 			name:              "error-empty-id",
-			param:             1,
+			param:             service.GetAnimeByIDRequest{ID: 1},
 			repoEmptyIDCalled: true,
 			repoEmptyIDParams: []interface{}{ctx, int64(1)},
 			repoEmptyIDReturn: []interface{}{int64(0), http.StatusInternalServerError, errDummy},
@@ -129,7 +120,7 @@ func (suite *testSuite) TestGetAnimeByID() {
 		},
 		{
 			name:              "empty-anime",
-			param:             1,
+			param:             service.GetAnimeByIDRequest{ID: 1},
 			repoEmptyIDCalled: true,
 			repoEmptyIDParams: []interface{}{ctx, int64(1)},
 			repoEmptyIDReturn: []interface{}{int64(0), http.StatusOK, nil},
@@ -139,7 +130,7 @@ func (suite *testSuite) TestGetAnimeByID() {
 		},
 		{
 			name:                "error-publisher",
-			param:               1,
+			param:               service.GetAnimeByIDRequest{ID: 1},
 			repoEmptyIDCalled:   true,
 			repoEmptyIDParams:   []interface{}{ctx, int64(1)},
 			repoEmptyIDReturn:   []interface{}{int64(0), http.StatusNotFound, errDummy},
@@ -155,7 +146,7 @@ func (suite *testSuite) TestGetAnimeByID() {
 		},
 		{
 			name:                "ok-publisher",
-			param:               1,
+			param:               service.GetAnimeByIDRequest{ID: 1},
 			repoEmptyIDCalled:   true,
 			repoEmptyIDParams:   []interface{}{ctx, int64(1)},
 			repoEmptyIDReturn:   []interface{}{int64(0), http.StatusNotFound, errDummy},
@@ -171,7 +162,7 @@ func (suite *testSuite) TestGetAnimeByID() {
 		},
 		{
 			name:              "error-anime",
-			param:             1,
+			param:             service.GetAnimeByIDRequest{ID: 1},
 			repoEmptyIDCalled: true,
 			repoEmptyIDParams: []interface{}{ctx, int64(1)},
 			repoEmptyIDReturn: []interface{}{int64(0), http.StatusNotFound, errDummy},
@@ -184,7 +175,7 @@ func (suite *testSuite) TestGetAnimeByID() {
 		},
 		{
 			name:              "error-genre",
-			param:             1,
+			param:             service.GetAnimeByIDRequest{ID: 1},
 			repoEmptyIDCalled: true,
 			repoEmptyIDParams: []interface{}{ctx, int64(1)},
 			repoEmptyIDReturn: []interface{}{int64(0), http.StatusNotFound, errDummy},
@@ -200,7 +191,7 @@ func (suite *testSuite) TestGetAnimeByID() {
 		},
 		{
 			name:              "error-related",
-			param:             1,
+			param:             service.GetAnimeByIDRequest{ID: 1},
 			repoEmptyIDCalled: true,
 			repoEmptyIDParams: []interface{}{ctx, int64(1)},
 			repoEmptyIDReturn: []interface{}{int64(0), http.StatusNotFound, errDummy},
@@ -219,7 +210,7 @@ func (suite *testSuite) TestGetAnimeByID() {
 		},
 		{
 			name:              "error-studio",
-			param:             1,
+			param:             service.GetAnimeByIDRequest{ID: 1},
 			repoEmptyIDCalled: true,
 			repoEmptyIDParams: []interface{}{ctx, int64(1)},
 			repoEmptyIDReturn: []interface{}{int64(0), http.StatusNotFound, errDummy},
@@ -241,13 +232,71 @@ func (suite *testSuite) TestGetAnimeByID() {
 		},
 		{
 			name:              "ok",
-			param:             1,
+			param:             service.GetAnimeByIDRequest{ID: 1},
 			repoEmptyIDCalled: true,
 			repoEmptyIDParams: []interface{}{ctx, int64(1)},
 			repoEmptyIDReturn: []interface{}{int64(0), http.StatusNotFound, errDummy},
 			repoAnimeCalled:   true,
 			repoAnimeParams:   []interface{}{ctx, int64(1)},
-			repoAnimeReturn:   []interface{}{&entity.Anime{ID: 1, GenreIDs: []int64{2}, Related: []entity.Related{{ID: 3, Relation: entity.RelationAdaptation}}, StudioIDs: []int64{4}}, http.StatusOK, nil},
+			repoAnimeReturn: []interface{}{&entity.Anime{
+				ID:    1,
+				Title: "title",
+				AlternativeTitle: entity.AlternativeTitle{
+					Synonyms: []string{"synonym"},
+					English:  "english",
+					Japanese: "japanese",
+				},
+				Picture: "picture",
+				StartDate: entity.Date{
+					Day:   1,
+					Month: 2,
+					Year:  2020,
+				},
+				EndDate: entity.Date{
+					Day:   3,
+					Month: 4,
+					Year:  2021,
+				},
+				Synopsis:   "synopsis",
+				Background: "background",
+				NSFW:       true,
+				Type:       entity.TypeCM,
+				Status:     entity.StatusFinished,
+				Episode: entity.Episode{
+					Count:    5,
+					Duration: 6,
+				},
+				Season: entity.SeasonYear{
+					Season: entity.SeasonFall,
+					Year:   2020,
+				},
+				Broadcast: entity.Broadcast{
+					Day:  entity.DayFriday,
+					Time: "02:00",
+				},
+				Source:     entity.Source4Koma,
+				Rating:     entity.RatingG,
+				Mean:       7,
+				Rank:       8,
+				Popularity: 9,
+				Member:     10,
+				Voter:      11,
+				Stats: entity.Stats{
+					Status: entity.StatsStatus{
+						Watching:  12,
+						Completed: 13,
+						OnHold:    14,
+						Dropped:   15,
+						Planned:   16,
+					},
+				},
+				Pictures: []string{"pictures"},
+				GenreIDs: []int64{2},
+				Related: []entity.Related{{
+					ID:       3,
+					Relation: entity.RelationAdaptation,
+				}},
+				StudioIDs: []int64{4}}, http.StatusOK, nil},
 			repoGenreCalled:   true,
 			repoGenreParams:   []interface{}{ctx, []int64{2}},
 			repoGenreReturn:   []interface{}{[]*entityGenre.Genre{{ID: 2, Name: "genre"}}, http.StatusOK, nil},
@@ -258,10 +307,61 @@ func (suite *testSuite) TestGetAnimeByID() {
 			repoStudioParams:  []interface{}{ctx, []int64{4}},
 			repoStudioReturn:  []interface{}{[]*entityStudio.Studio{{ID: 4, Name: "studio"}}, http.StatusOK, nil},
 			expectedReturn: &service.Anime{
-				ID:      1,
-				Genres:  []service.AnimeGenre{{ID: 2, Name: "genre"}},
-				Related: []service.AnimeRelated{{ID: 3, Title: "title", Picture: "picture", Relation: entity.RelationAdaptation}},
-				Studios: []service.AnimeStudio{{ID: 4, Name: "studio"}},
+				ID:    1,
+				Title: "title",
+				AlternativeTitles: service.AlternativeTitle{
+					Synonyms: []string{"synonym"},
+					English:  "english",
+					Japanese: "japanese",
+				},
+				Picture: "picture",
+				StartDate: service.Date{
+					Day:   1,
+					Month: 2,
+					Year:  2020,
+				},
+				EndDate: service.Date{
+					Day:   3,
+					Month: 4,
+					Year:  2021,
+				},
+				Synopsis:   "synopsis",
+				Background: "background",
+				NSFW:       true,
+				Type:       entity.TypeCM,
+				Status:     entity.StatusFinished,
+				Episode: service.Episode{
+					Count:    5,
+					Duration: 6,
+				},
+				Season: &service.Season{
+					Season: entity.SeasonFall,
+					Year:   2020,
+				},
+				Broadcast: &service.Broadcast{
+					Day:  entity.DayFriday,
+					Time: "02:00",
+				},
+				Source:     entity.Source4Koma,
+				Rating:     entity.RatingG,
+				Mean:       7,
+				Rank:       8,
+				Popularity: 9,
+				Member:     10,
+				Voter:      11,
+				Stats: service.Stats{
+					Status: service.StatsStatus{
+						Watching:  12,
+						Completed: 13,
+						OnHold:    14,
+						Dropped:   15,
+						Planned:   16,
+					},
+				},
+				Pictures: []string{"pictures"},
+				Genres:   []service.AnimeGenre{{ID: 2, Name: "genre"}},
+				Related:  []service.AnimeRelated{{ID: 3, Title: "title", Picture: "picture", Relation: entity.RelationAdaptation}},
+				Studios:  []service.AnimeStudio{{ID: 4, Name: "studio"}},
 			},
 			expectedCode:  http.StatusOK,
 			expectedError: nil,
@@ -294,17 +394,210 @@ func (suite *testSuite) TestGetAnimeByID() {
 				suite.studioMock.On("GetByIDs", test.repoStudioParams...).Return(test.repoStudioReturn...).Once()
 			}
 
-			s := service.New(suite.animeMock, suite.genreMock, suite.studioMock, nil, suite.emptyIDMock, suite.publisherMock, nil)
-
-			data, code, err := s.GetAnimeByID(ctx, test.param)
+			data, code, err := suite.service.GetAnimeByID(ctx, test.param)
 			suite.Equal(test.expectedReturn, data)
 			suite.Equal(test.expectedCode, code)
+			suite.Equal(test.expectedError, err)
+		})
+	}
+}
 
-			if test.expectedError != nil {
-				suite.ErrorContains(test.expectedError, err.Error())
-			} else {
-				suite.Nil(err)
+func (suite *testSuite) TestGetAnimeHistoriesByID() {
+	ctx := context.Background()
+	now := time.Now()
+	now = time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.UTC)
+	yearStartDate := now.AddDate(-5, 0, 0)
+	monthStartDate := now.AddDate(-1, 0, 0)
+	weekStartDate := now.AddDate(0, -3, 0)
+	endDate := now
+
+	tests := []struct {
+		name            string
+		param           service.GetAnimeHistoriesRequest
+		repoAnimeCalled bool
+		repoAnimeParams []interface{}
+		repoAnimeReturn []interface{}
+		expectedReturn  []service.AnimeHistory
+		expectedCode    int
+		expectedError   error
+	}{
+		{
+			name:           "error-validate",
+			param:          service.GetAnimeHistoriesRequest{},
+			expectedReturn: nil,
+			expectedCode:   http.StatusBadRequest,
+			expectedError:  errors.ErrGTField("id", "0"),
+		},
+		{
+			name: "error-anime",
+			param: service.GetAnimeHistoriesRequest{
+				ID:        1,
+				StartDate: monthStartDate.Format("2006-01-02"),
+				EndDate:   endDate.Format("2006-01-02"),
+				Group:     entity.Monthly,
+			},
+			repoAnimeCalled: true,
+			repoAnimeParams: []interface{}{ctx, entity.GetHistoriesRequest{
+				AnimeID:   1,
+				StartDate: &monthStartDate,
+				EndDate:   &endDate,
+				Group:     entity.Monthly,
+			}},
+			repoAnimeReturn: []interface{}{nil, http.StatusInternalServerError, errDummy},
+			expectedReturn:  nil,
+			expectedCode:    http.StatusInternalServerError,
+			expectedError:   errDummy,
+		},
+		{
+			name: "ok-default-yearly",
+			param: service.GetAnimeHistoriesRequest{
+				ID:    1,
+				Group: entity.Yearly,
+			},
+			repoAnimeCalled: true,
+			repoAnimeParams: []interface{}{ctx, entity.GetHistoriesRequest{
+				AnimeID:   1,
+				StartDate: &yearStartDate,
+				EndDate:   &endDate,
+				Group:     entity.Yearly,
+			}},
+			repoAnimeReturn: []interface{}{[]entity.History{{
+				Year:          2026,
+				Month:         1,
+				Week:          2,
+				Mean:          3,
+				Rank:          4,
+				Popularity:    5,
+				Member:        6,
+				Voter:         7,
+				UserWatching:  8,
+				UserCompleted: 9,
+				UserOnHold:    10,
+				UserDropped:   11,
+				UserPlanned:   12,
+			}}, http.StatusOK, nil},
+			expectedReturn: []service.AnimeHistory{{
+				Year:          2026,
+				Month:         1,
+				Week:          2,
+				Mean:          3,
+				Rank:          4,
+				Popularity:    5,
+				Member:        6,
+				Voter:         7,
+				UserWatching:  8,
+				UserCompleted: 9,
+				UserOnHold:    10,
+				UserDropped:   11,
+				UserPlanned:   12,
+			}},
+			expectedCode:  http.StatusOK,
+			expectedError: nil,
+		},
+		{
+			name: "ok-default-monthly",
+			param: service.GetAnimeHistoriesRequest{
+				ID:    1,
+				Group: entity.Monthly,
+			},
+			repoAnimeCalled: true,
+			repoAnimeParams: []interface{}{ctx, entity.GetHistoriesRequest{
+				AnimeID:   1,
+				StartDate: &monthStartDate,
+				EndDate:   &endDate,
+				Group:     entity.Monthly,
+			}},
+			repoAnimeReturn: []interface{}{[]entity.History{{
+				Year:          2026,
+				Month:         1,
+				Week:          2,
+				Mean:          3,
+				Rank:          4,
+				Popularity:    5,
+				Member:        6,
+				Voter:         7,
+				UserWatching:  8,
+				UserCompleted: 9,
+				UserOnHold:    10,
+				UserDropped:   11,
+				UserPlanned:   12,
+			}}, http.StatusOK, nil},
+			expectedReturn: []service.AnimeHistory{{
+				Year:          2026,
+				Month:         1,
+				Week:          2,
+				Mean:          3,
+				Rank:          4,
+				Popularity:    5,
+				Member:        6,
+				Voter:         7,
+				UserWatching:  8,
+				UserCompleted: 9,
+				UserOnHold:    10,
+				UserDropped:   11,
+				UserPlanned:   12,
+			}},
+			expectedCode:  http.StatusOK,
+			expectedError: nil,
+		},
+		{
+			name: "ok-default-weekly",
+			param: service.GetAnimeHistoriesRequest{
+				ID:    1,
+				Group: entity.Weekly,
+			},
+			repoAnimeCalled: true,
+			repoAnimeParams: []interface{}{ctx, entity.GetHistoriesRequest{
+				AnimeID:   1,
+				StartDate: &weekStartDate,
+				EndDate:   &endDate,
+				Group:     entity.Weekly,
+			}},
+			repoAnimeReturn: []interface{}{[]entity.History{{
+				Year:          2026,
+				Month:         1,
+				Week:          2,
+				Mean:          3,
+				Rank:          4,
+				Popularity:    5,
+				Member:        6,
+				Voter:         7,
+				UserWatching:  8,
+				UserCompleted: 9,
+				UserOnHold:    10,
+				UserDropped:   11,
+				UserPlanned:   12,
+			}}, http.StatusOK, nil},
+			expectedReturn: []service.AnimeHistory{{
+				Year:          2026,
+				Month:         1,
+				Week:          2,
+				Mean:          3,
+				Rank:          4,
+				Popularity:    5,
+				Member:        6,
+				Voter:         7,
+				UserWatching:  8,
+				UserCompleted: 9,
+				UserOnHold:    10,
+				UserDropped:   11,
+				UserPlanned:   12,
+			}},
+			expectedCode:  http.StatusOK,
+			expectedError: nil,
+		},
+	}
+
+	for _, test := range tests {
+		suite.Run(test.name, func() {
+			if test.repoAnimeCalled {
+				suite.animeMock.On("GetHistories", test.repoAnimeParams...).Return(test.repoAnimeReturn...).Once()
 			}
+
+			data, code, err := suite.service.GetAnimeHistoriesByID(ctx, test.param)
+			suite.Equal(test.expectedReturn, data)
+			suite.Equal(test.expectedCode, code)
+			suite.Equal(test.expectedError, err)
 		})
 	}
 }

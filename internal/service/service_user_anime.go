@@ -3,7 +3,6 @@ package service
 import (
 	"context"
 	"net/http"
-	"strings"
 	"time"
 
 	animeEntity "github.com/rl404/akatsuki/internal/domain/anime/entity"
@@ -75,11 +74,12 @@ func (s *service) GetUserAnime(ctx context.Context, data GetUserAnimeRequest) ([
 
 // UserAnimeRelation is user anime relation model.
 type UserAnimeRelation struct {
-	Nodes []userAnimeRelationNode `json:"nodes"`
-	Links []userAnimeRelationLink `json:"links"`
+	Nodes []UserAnimeRelationNode `json:"nodes"`
+	Links []UserAnimeRelationLink `json:"links"`
 }
 
-type userAnimeRelationNode struct {
+// UserAnimeRelationNode is user anime relation node.
+type UserAnimeRelationNode struct {
 	AnimeID          int64              `json:"anime_id"`
 	Title            string             `json:"title"`
 	Status           animeEntity.Status `json:"status" swaggertype:"string"`
@@ -96,18 +96,26 @@ type userAnimeRelationNode struct {
 	UserEpisodeCount int                `json:"user_episode_count"`
 }
 
-type userAnimeRelationLink struct {
+// UserAnimeRelationLink is user anime relation link.
+type UserAnimeRelationLink struct {
 	AnimeID1 int64                `json:"anime_id1"`
 	AnimeID2 int64                `json:"anime_id2"`
 	Relation animeEntity.Relation `json:"relation" swaggertype:"string"`
 }
 
+// GetUserAnimeRelationsRequest is get user anime relations request model.
+type GetUserAnimeRelationsRequest struct {
+	Username string `validate:"required" mod:"trim,lcase"`
+}
+
 // GetUserAnimeRelations to get user anime relation.
-func (s *service) GetUserAnimeRelations(ctx context.Context, username string) (*UserAnimeRelation, int, error) {
-	username = strings.ToLower(username)
+func (s *service) GetUserAnimeRelations(ctx context.Context, data GetUserAnimeRelationsRequest) (*UserAnimeRelation, int, error) {
+	if err := utils.Validate(&data); err != nil {
+		return nil, http.StatusBadRequest, stack.Wrap(ctx, err)
+	}
 
 	userAnime, _, code, err := s.userAnime.Get(ctx, entity.GetUserAnimeRequest{
-		Username: username,
+		Username: data.Username,
 		Page:     1,
 		Limit:    -1,
 	})
@@ -117,15 +125,15 @@ func (s *service) GetUserAnimeRelations(ctx context.Context, username string) (*
 
 	if len(userAnime) == 0 {
 		// Queue to parse.
-		if err := s.publisher.PublishParseUserAnime(ctx, username, "", false); err != nil {
+		if err := s.publisher.PublishParseUserAnime(ctx, data.Username, "", false); err != nil {
 			return nil, http.StatusInternalServerError, stack.Wrap(ctx, err)
 		}
 		return nil, http.StatusAccepted, nil
 	}
 
 	var animeIDs []int64
-	nodes := []userAnimeRelationNode{}
-	links := []userAnimeRelationLink{}
+	nodes := []UserAnimeRelationNode{}
+	links := []UserAnimeRelationLink{}
 	nodeMap := make(map[int64]bool)
 	userAnimeMap := make(map[int64]*entity.UserAnime)
 
@@ -152,7 +160,7 @@ func (s *service) GetUserAnimeRelations(ctx context.Context, username string) (*
 			score = userAnimeMap[a.ID].Score
 			userEpisode = userAnimeMap[a.ID].Episode
 		}
-		nodes = append(nodes, userAnimeRelationNode{
+		nodes = append(nodes, UserAnimeRelationNode{
 			AnimeID:          a.ID,
 			Title:            a.Title,
 			Status:           a.Status,
@@ -176,7 +184,7 @@ func (s *service) GetUserAnimeRelations(ctx context.Context, username string) (*
 	}, http.StatusOK, nil
 }
 
-func (s *service) getUserAnimeRelations(ctx context.Context, animeIDs *[]int64, nodeMap map[int64]bool, links *[]userAnimeRelationLink) (int, error) {
+func (s *service) getUserAnimeRelations(ctx context.Context, animeIDs *[]int64, nodeMap map[int64]bool, links *[]UserAnimeRelationLink) (int, error) {
 	var ids []int64
 
 	for _, id := range *animeIDs {
@@ -200,7 +208,7 @@ func (s *service) getUserAnimeRelations(ctx context.Context, animeIDs *[]int64, 
 			*animeIDs = append(*animeIDs, r.AnimeID2)
 		}
 
-		*links = append(*links, userAnimeRelationLink{
+		*links = append(*links, UserAnimeRelationLink{
 			AnimeID1: r.AnimeID1,
 			AnimeID2: r.AnimeID2,
 			Relation: r.Relation,

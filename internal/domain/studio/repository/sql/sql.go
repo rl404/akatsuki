@@ -35,7 +35,7 @@ func (sql *SQL) BatchUpdate(ctx context.Context, data []entity.Studio) (int, err
 func (sql *SQL) GetByIDs(ctx context.Context, ids []int64) ([]*entity.Studio, int, error) {
 	var s []Studio
 	if err := sql.db.WithContext(ctx).Where("id in ?", ids).Find(&s).Error; err != nil {
-		return nil, http.StatusInternalServerError, stack.Wrap(ctx, errors.ErrInternalDB, err)
+		return nil, http.StatusInternalServerError, stack.Wrap(ctx, err, errors.ErrInternalDB)
 	}
 	return sql.toEntities(s), http.StatusOK, nil
 }
@@ -49,26 +49,35 @@ type studio struct {
 }
 
 // Get to get list.
+// nolint:staticcheck
 func (sql *SQL) Get(ctx context.Context, data entity.GetRequest) ([]*entity.Studio, int, int, error) {
-	query := sql.db.
-		Select("g.id, g.name, count(*) as count, round(avg(nullif(a.mean, 0)),2) as mean, sum(a.member) as member").
-		Table("studio as g").
-		Joins("left join anime_studio ag on ag.studio_id = g.id").
-		Joins("left join anime a on a.id = ag.anime_id").
-		Group("g.id, g.name")
+	subStudioQuery := sql.db.WithContext(ctx).Select("id").Table("studio")
+
+	subAnimeStudioQuery := sql.db.WithContext(ctx).
+		Select("ast.studio_id, count(*) as count, round(avg(nullif(a.mean, 0)),2) as mean, sum(a.member) as member").
+		Table("anime_studio as ast").
+		Joins("join anime a on a.id = ast.anime_id").
+		Where("ast.studio_id in (?)", subStudioQuery).
+		Group("ast.studio_id")
+
+	query := sql.db.WithContext(ctx).
+		Select("id, name, coalesce(count,0) as count, coalesce(mean,0) as mean, coalesce(member,0) as member").
+		Table("studio st").
+		Joins("left join (?) ast on ast.studio_id = st.id", subAnimeStudioQuery)
 
 	if data.Name != "" {
-		query = query.Where("lower(g.name) like ?", "%"+data.Name+"%")
+		subStudioQuery = subStudioQuery.Where("lower(name) like ?", "%"+data.Name+"%")
+		query = query.Where("lower(name) like ?", "%"+data.Name+"%")
 	}
 
 	var studios []studio
 	if err := query.WithContext(ctx).Order(sql.convertSort(data.Sort)).Offset((data.Page - 1) * data.Limit).Limit(data.Limit).Find(&studios).Error; err != nil {
-		return nil, 0, http.StatusInternalServerError, stack.Wrap(ctx, errors.ErrInternalDB, err)
+		return nil, 0, http.StatusInternalServerError, stack.Wrap(ctx, err, errors.ErrInternalDB)
 	}
 
 	var total int64
 	if err := query.WithContext(ctx).Count(&total).Error; err != nil {
-		return nil, 0, http.StatusInternalServerError, stack.Wrap(ctx, errors.ErrInternalDB, err)
+		return nil, 0, http.StatusInternalServerError, stack.Wrap(ctx, err, errors.ErrInternalDB)
 	}
 
 	res := make([]*entity.Studio, len(studios))
@@ -100,7 +109,7 @@ func (sql *SQL) GetByID(ctx context.Context, id int64) (*entity.Studio, int, err
 		if _errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, http.StatusNotFound, stack.Wrap(ctx, err, errors.ErrInvalidStudioID)
 		}
-		return nil, http.StatusInternalServerError, stack.Wrap(ctx, errors.ErrInternalDB, err)
+		return nil, http.StatusInternalServerError, stack.Wrap(ctx, err, errors.ErrInternalDB)
 	}
 
 	return &entity.Studio{
@@ -115,12 +124,12 @@ func (sql *SQL) GetByID(ctx context.Context, id int64) (*entity.Studio, int, err
 // GetHistories to get histories.
 func (sql *SQL) GetHistories(ctx context.Context, data entity.GetHistoriesRequest) ([]entity.History, int, error) {
 	selects := []string{
-		"round(avg(a.mean),2) as mean",
-		"floor(avg(nullif(a.rank, 0))) as rank",
-		"floor(avg(nullif(a.popularity, 0))) as popularity",
-		"sum(a.member) as member",
-		"sum(a.voter) as voter",
-		"count(*) as count",
+		`round(avg(a.mean),2) as "mean"`,
+		`floor(avg(nullif(a.rank, 0))) as "rank"`,
+		`floor(avg(nullif(a.popularity, 0))) as "popularity"`,
+		`sum(a.member) as "member"`,
+		`sum(a.voter) as "voter"`,
+		`count(*) as "count"`,
 	}
 
 	query := sql.db.WithContext(ctx).
@@ -148,7 +157,7 @@ func (sql *SQL) GetHistories(ctx context.Context, data entity.GetHistoriesReques
 
 	var histories []studioHistory
 	if err := query.Select(selects).Find(&histories).Error; err != nil {
-		return nil, http.StatusInternalServerError, stack.Wrap(ctx, errors.ErrInternalDB, err)
+		return nil, http.StatusInternalServerError, stack.Wrap(ctx, err, errors.ErrInternalDB)
 	}
 
 	res := make([]entity.History, len(histories))

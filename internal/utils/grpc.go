@@ -4,9 +4,10 @@ import (
 	"context"
 	"fmt"
 	"net/http"
-	"os"
 	"runtime/debug"
 
+	"github.com/rl404/akatsuki/internal/errors"
+	"github.com/rl404/fairy/errors/stack"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -32,14 +33,15 @@ func ResponseWithGRPC(code int, err error) error {
 	}
 }
 
-// RecovererGRPC is custom recoverer middleware.
-func RecovererGRPC(ctx context.Context, req interface{}, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (_ interface{}, err error) {
+// GRPCRecoverer is custom grpc recoverer middleware.
+func GRPCRecoverer(ctx context.Context, req interface{}, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (_ interface{}, err error) {
 	defer func() {
 		if r := recover(); r != nil {
-			fmt.Fprintf(os.Stderr, "Panic: %+v\n", r)
-			debug.PrintStack()
-
-			err = status.Error(codes.Internal, "panic")
+			err = stack.Wrap(ctx,
+				fmt.Errorf("%s", debug.Stack()),
+				fmt.Errorf("%v", r),
+				status.Error(codes.Internal, errors.ErrInternalServer.Error()),
+			)
 		}
 	}()
 	return handler(ctx, req)

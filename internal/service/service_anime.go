@@ -99,18 +99,27 @@ func (s *service) GetAnime(ctx context.Context, data GetAnimeRequest) ([]Anime, 
 	}, http.StatusOK, nil
 }
 
+// GetAnimeByIDRequest is get anime by id request model.
+type GetAnimeByIDRequest struct {
+	ID int64 `validate:"gt=0"`
+}
+
 // GetAnimeByID to get anime by id.
-func (s *service) GetAnimeByID(ctx context.Context, id int64) (*Anime, int, error) {
-	if code, err := s.validateID(ctx, id); err != nil {
+func (s *service) GetAnimeByID(ctx context.Context, data GetAnimeByIDRequest) (*Anime, int, error) {
+	if err := utils.Validate(&data); err != nil {
+		return nil, http.StatusBadRequest, stack.Wrap(ctx, err)
+	}
+
+	if code, err := s.validateID(ctx, data.ID); err != nil {
 		return nil, code, stack.Wrap(ctx, err)
 	}
 
 	// Get anime from db.
-	animeDB, code, err := s.anime.GetByID(ctx, id)
+	animeDB, code, err := s.anime.GetByID(ctx, data.ID)
 	if err != nil {
 		if code == http.StatusNotFound {
 			// Queue to parse.
-			if err := s.publisher.PublishParseAnime(ctx, id, false); err != nil {
+			if err := s.publisher.PublishParseAnime(ctx, data.ID, false); err != nil {
 				return nil, http.StatusInternalServerError, stack.Wrap(ctx, err)
 			}
 			return nil, http.StatusAccepted, nil
@@ -181,17 +190,12 @@ func (s *service) GetAnimeByID(ctx context.Context, id int64) (*Anime, int, erro
 }
 
 func (s *service) validateID(ctx context.Context, id int64) (int, error) {
-	if id <= 0 {
-		return http.StatusBadRequest, stack.Wrap(ctx, errors.ErrInvalidAnimeID)
-	}
-
 	if _, code, err := s.emptyID.Get(ctx, id); err != nil {
 		if code == http.StatusNotFound {
 			return http.StatusOK, nil
 		}
 		return code, stack.Wrap(ctx, err)
 	}
-
 	return http.StatusNotFound, stack.Wrap(ctx, errors.ErrAnimeNotFound)
 }
 
@@ -222,22 +226,23 @@ type GetAnimeHistoriesRequest struct {
 
 // GetAnimeHistoriesByID to get anime history by id.
 func (s *service) GetAnimeHistoriesByID(ctx context.Context, data GetAnimeHistoriesRequest) ([]AnimeHistory, int, error) {
-	if code, err := s.validateID(ctx, data.ID); err != nil {
-		return nil, code, stack.Wrap(ctx, err)
-	}
-
 	if err := utils.Validate(&data); err != nil {
 		return nil, http.StatusBadRequest, stack.Wrap(ctx, err)
 	}
 
+	if data.EndDate == "" {
+		data.EndDate = time.Now().Format("2006-01-02")
+	}
+
 	if data.StartDate == "" {
+		endDate, _ := time.Parse("2006-01-02", data.EndDate)
 		switch data.Group {
 		case entity.Yearly:
-			data.StartDate = time.Now().AddDate(-5, 0, 0).Format("2006-01-02")
+			data.StartDate = endDate.AddDate(-5, 0, 0).Format("2006-01-02")
 		case entity.Monthly:
-			data.StartDate = time.Now().AddDate(-1, 0, 0).Format("2006-01-02")
+			data.StartDate = endDate.AddDate(-1, 0, 0).Format("2006-01-02")
 		case entity.Weekly:
-			data.StartDate = time.Now().AddDate(0, -3, 0).Format("2006-01-02")
+			data.StartDate = endDate.AddDate(0, -3, 0).Format("2006-01-02")
 		}
 	}
 

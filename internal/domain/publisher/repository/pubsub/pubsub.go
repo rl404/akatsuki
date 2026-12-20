@@ -12,21 +12,23 @@ import (
 
 // Pubsub contains functions for pubsub.
 type Pubsub struct {
-	pubsub pubsub.PubSub
-	topic  string
+	pubsub      pubsub.PubSub
+	topic       string
+	JsonMarshal func(any) ([]byte, error)
 }
 
 // New to create new pubsub.
 func New(ps pubsub.PubSub, topic string) *Pubsub {
 	return &Pubsub{
-		pubsub: ps,
-		topic:  topic,
+		pubsub:      ps,
+		topic:       topic,
+		JsonMarshal: json.Marshal,
 	}
 }
 
 // PublishParseAnime to publish parse anime.
 func (p *Pubsub) PublishParseAnime(ctx context.Context, id int64, forced bool) error {
-	d, err := json.Marshal(entity.Message{
+	d, err := p.JsonMarshal(entity.Message{
 		Type:   entity.TypeParseAnime,
 		ID:     id,
 		Forced: forced,
@@ -44,7 +46,7 @@ func (p *Pubsub) PublishParseAnime(ctx context.Context, id int64, forced bool) e
 
 // PublishParseUserAnime to publish parse user anime.
 func (p *Pubsub) PublishParseUserAnime(ctx context.Context, username, status string, forced bool) error {
-	d, err := json.Marshal(entity.Message{
+	d, err := p.JsonMarshal(entity.Message{
 		Type:     entity.TypeParseUserAnime,
 		Username: username,
 		Status:   status,
