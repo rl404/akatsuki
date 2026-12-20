@@ -55,6 +55,11 @@ func (suite *logTestSuite) TestInfo() {
 	utils.Info("%s", "info")
 }
 
+func (suite *logTestSuite) TestDebug() {
+	suite.loggerMock.On("Debug", "%s", []interface{}{"debug"})
+	utils.Debug("%s", "debug")
+}
+
 func (suite *logTestSuite) TestError() {
 	suite.loggerMock.On("Error", "%s", []interface{}{"error"})
 	utils.Error("%s", "error")

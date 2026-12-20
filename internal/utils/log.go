@@ -60,6 +60,11 @@ func Info(str string, args ...interface{}) {
 	GetLogger().Info(str, args...)
 }
 
+// Debug to log debug.
+func Debug(str string, args ...interface{}) {
+	GetLogger().Debug(str, args...)
+}
+
 // Error to print error.
 func Error(str string, args ...interface{}) {
 	GetLogger().Error(str, args...)
