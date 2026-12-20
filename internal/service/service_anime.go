@@ -230,10 +230,6 @@ func (s *service) GetAnimeHistoriesByID(ctx context.Context, data GetAnimeHistor
 		return nil, http.StatusBadRequest, stack.Wrap(ctx, err)
 	}
 
-	if code, err := s.validateID(ctx, data.ID); err != nil {
-		return nil, code, stack.Wrap(ctx, err)
-	}
-
 	if data.EndDate == "" {
 		data.EndDate = time.Now().Format("2006-01-02")
 	}

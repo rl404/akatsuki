@@ -412,17 +412,14 @@ func (suite *testSuite) TestGetAnimeHistoriesByID() {
 	endDate := now
 
 	tests := []struct {
-		name              string
-		param             service.GetAnimeHistoriesRequest
-		repoEmptyIDCalled bool
-		repoEmptyIDParams []interface{}
-		repoEmptyIDReturn []interface{}
-		repoAnimeCalled   bool
-		repoAnimeParams   []interface{}
-		repoAnimeReturn   []interface{}
-		expectedReturn    []service.AnimeHistory
-		expectedCode      int
-		expectedError     error
+		name            string
+		param           service.GetAnimeHistoriesRequest
+		repoAnimeCalled bool
+		repoAnimeParams []interface{}
+		repoAnimeReturn []interface{}
+		expectedReturn  []service.AnimeHistory
+		expectedCode    int
+		expectedError   error
 	}{
 		{
 			name:           "error-validate",
@@ -432,26 +429,6 @@ func (suite *testSuite) TestGetAnimeHistoriesByID() {
 			expectedError:  errors.ErrGTField("id", "0"),
 		},
 		{
-			name:              "error-empty-id",
-			param:             service.GetAnimeHistoriesRequest{ID: 1},
-			repoEmptyIDCalled: true,
-			repoEmptyIDParams: []interface{}{ctx, int64(1)},
-			repoEmptyIDReturn: []interface{}{int64(0), http.StatusInternalServerError, errDummy},
-			expectedReturn:    nil,
-			expectedCode:      http.StatusInternalServerError,
-			expectedError:     errDummy,
-		},
-		{
-			name:              "empty-anime",
-			param:             service.GetAnimeHistoriesRequest{ID: 1},
-			repoEmptyIDCalled: true,
-			repoEmptyIDParams: []interface{}{ctx, int64(1)},
-			repoEmptyIDReturn: []interface{}{int64(0), http.StatusOK, nil},
-			expectedReturn:    nil,
-			expectedCode:      http.StatusNotFound,
-			expectedError:     errors.ErrAnimeNotFound,
-		},
-		{
 			name: "error-anime",
 			param: service.GetAnimeHistoriesRequest{
 				ID:        1,
@@ -459,10 +436,7 @@ func (suite *testSuite) TestGetAnimeHistoriesByID() {
 				EndDate:   endDate.Format("2006-01-02"),
 				Group:     entity.Monthly,
 			},
-			repoEmptyIDCalled: true,
-			repoEmptyIDParams: []interface{}{ctx, int64(1)},
-			repoEmptyIDReturn: []interface{}{int64(0), http.StatusNotFound, errDummy},
-			repoAnimeCalled:   true,
+			repoAnimeCalled: true,
 			repoAnimeParams: []interface{}{ctx, entity.GetHistoriesRequest{
 				AnimeID:   1,
 				StartDate: &monthStartDate,
@@ -480,10 +454,7 @@ func (suite *testSuite) TestGetAnimeHistoriesByID() {
 				ID:    1,
 				Group: entity.Yearly,
 			},
-			repoEmptyIDCalled: true,
-			repoEmptyIDParams: []interface{}{ctx, int64(1)},
-			repoEmptyIDReturn: []interface{}{int64(0), http.StatusNotFound, errDummy},
-			repoAnimeCalled:   true,
+			repoAnimeCalled: true,
 			repoAnimeParams: []interface{}{ctx, entity.GetHistoriesRequest{
 				AnimeID:   1,
 				StartDate: &yearStartDate,
@@ -529,10 +500,7 @@ func (suite *testSuite) TestGetAnimeHistoriesByID() {
 				ID:    1,
 				Group: entity.Monthly,
 			},
-			repoEmptyIDCalled: true,
-			repoEmptyIDParams: []interface{}{ctx, int64(1)},
-			repoEmptyIDReturn: []interface{}{int64(0), http.StatusNotFound, errDummy},
-			repoAnimeCalled:   true,
+			repoAnimeCalled: true,
 			repoAnimeParams: []interface{}{ctx, entity.GetHistoriesRequest{
 				AnimeID:   1,
 				StartDate: &monthStartDate,
@@ -578,10 +546,7 @@ func (suite *testSuite) TestGetAnimeHistoriesByID() {
 				ID:    1,
 				Group: entity.Weekly,
 			},
-			repoEmptyIDCalled: true,
-			repoEmptyIDParams: []interface{}{ctx, int64(1)},
-			repoEmptyIDReturn: []interface{}{int64(0), http.StatusNotFound, errDummy},
-			repoAnimeCalled:   true,
+			repoAnimeCalled: true,
 			repoAnimeParams: []interface{}{ctx, entity.GetHistoriesRequest{
 				AnimeID:   1,
 				StartDate: &weekStartDate,
@@ -625,10 +590,6 @@ func (suite *testSuite) TestGetAnimeHistoriesByID() {
 
 	for _, test := range tests {
 		suite.Run(test.name, func() {
-			if test.repoEmptyIDCalled {
-				suite.emptyIDMock.On("Get", test.repoEmptyIDParams...).Return(test.repoEmptyIDReturn...).Once()
-			}
-
 			if test.repoAnimeCalled {
 				suite.animeMock.On("GetHistories", test.repoAnimeParams...).Return(test.repoAnimeReturn...).Once()
 			}
