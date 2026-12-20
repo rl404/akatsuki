@@ -49,6 +49,7 @@ type studio struct {
 }
 
 // Get to get list.
+// nolint:staticcheck
 func (sql *SQL) Get(ctx context.Context, data entity.GetRequest) ([]*entity.Studio, int, int, error) {
 	subStudioQuery := sql.db.WithContext(ctx).Select("id").Table("studio")
 

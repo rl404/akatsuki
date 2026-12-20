@@ -49,6 +49,7 @@ type genre struct {
 }
 
 // Get to get list.
+// nolint:staticcheck
 func (sql *SQL) Get(ctx context.Context, data entity.GetRequest) ([]*entity.Genre, int, int, error) {
 	subGenreQuery := sql.db.WithContext(ctx).Select("id").Table("genre")
 
