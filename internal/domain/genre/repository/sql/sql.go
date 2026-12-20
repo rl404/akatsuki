@@ -123,12 +123,12 @@ func (sql *SQL) GetByID(ctx context.Context, id int64) (*entity.Genre, int, erro
 // GetHistories to get histories.
 func (sql *SQL) GetHistories(ctx context.Context, data entity.GetHistoriesRequest) ([]entity.History, int, error) {
 	selects := []string{
-		"round(avg(nullif(a.mean, 0)),2) as mean",
-		"floor(avg(nullif(a.rank, 0))) as rank",
-		"floor(avg(nullif(a.popularity, 0))) as popularity",
-		"sum(a.member) as member",
-		"sum(a.voter) as voter",
-		"count(*) as count",
+		`round(avg(nullif(a.mean, 0)),2) as "mean"`,
+		`floor(avg(nullif(a.rank, 0))) as "rank"`,
+		`floor(avg(nullif(a.popularity, 0))) as "popularity"`,
+		`sum(a.member) as "member"`,
+		`sum(a.voter) as "voter"`,
+		`count(*) as "count"`,
 	}
 
 	query := sql.db.WithContext(ctx).
