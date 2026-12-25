@@ -26,7 +26,7 @@ clean: ## Clean project binary, test, and coverage file.
 	@$(GO) clean ./...
 	@rm -f $(COVER_OUT)
 
-lint: fmt ## Lint go source code.
+lint: ## Lint go source code.
 	@golangci-lint run -D errcheck --timeout 5m
 
 swagger: ## Generate swagger docs.
