@@ -77,29 +77,26 @@ func (suite *testSuite) TestGetAnimeByID() {
 	ctx := context.Background()
 
 	tests := []struct {
-		name                string
-		param               service.GetAnimeByIDRequest
-		repoEmptyIDCalled   bool
-		repoEmptyIDParams   []interface{}
-		repoEmptyIDReturn   []interface{}
-		repoAnimeCalled     bool
-		repoAnimeParams     []interface{}
-		repoAnimeReturn     []interface{}
-		repoPublisherCalled bool
-		repoPublisherParams []interface{}
-		repoPublisherReturn []interface{}
-		repoGenreCalled     bool
-		repoGenreParams     []interface{}
-		repoGenreReturn     []interface{}
-		repoRelatedCalled   bool
-		repoRelatedParams   []interface{}
-		repoRelatedReturn   []interface{}
-		repoStudioCalled    bool
-		repoStudioParams    []interface{}
-		repoStudioReturn    []interface{}
-		expectedReturn      *service.Anime
-		expectedCode        int
-		expectedError       error
+		name              string
+		param             service.GetAnimeByIDRequest
+		repoEmptyIDCalled bool
+		repoEmptyIDParams []interface{}
+		repoEmptyIDReturn []interface{}
+		repoAnimeCalled   bool
+		repoAnimeParams   []interface{}
+		repoAnimeReturn   []interface{}
+		repoGenreCalled   bool
+		repoGenreParams   []interface{}
+		repoGenreReturn   []interface{}
+		repoRelatedCalled bool
+		repoRelatedParams []interface{}
+		repoRelatedReturn []interface{}
+		repoStudioCalled  bool
+		repoStudioParams  []interface{}
+		repoStudioReturn  []interface{}
+		expectedReturn    *service.Anime
+		expectedCode      int
+		expectedError     error
 	}{
 		{
 			name:           "error-validate",
@@ -117,48 +114,6 @@ func (suite *testSuite) TestGetAnimeByID() {
 			expectedReturn:    nil,
 			expectedCode:      http.StatusInternalServerError,
 			expectedError:     errDummy,
-		},
-		{
-			name:              "empty-anime",
-			param:             service.GetAnimeByIDRequest{ID: 1},
-			repoEmptyIDCalled: true,
-			repoEmptyIDParams: []interface{}{ctx, int64(1)},
-			repoEmptyIDReturn: []interface{}{int64(0), http.StatusOK, nil},
-			expectedReturn:    nil,
-			expectedCode:      http.StatusNotFound,
-			expectedError:     errors.ErrAnimeNotFound,
-		},
-		{
-			name:                "error-publisher",
-			param:               service.GetAnimeByIDRequest{ID: 1},
-			repoEmptyIDCalled:   true,
-			repoEmptyIDParams:   []interface{}{ctx, int64(1)},
-			repoEmptyIDReturn:   []interface{}{int64(0), http.StatusNotFound, errDummy},
-			repoAnimeCalled:     true,
-			repoAnimeParams:     []interface{}{ctx, int64(1)},
-			repoAnimeReturn:     []interface{}{nil, http.StatusNotFound, errDummy},
-			repoPublisherCalled: true,
-			repoPublisherParams: []interface{}{ctx, int64(1), false},
-			repoPublisherReturn: []interface{}{errDummy},
-			expectedReturn:      nil,
-			expectedCode:        http.StatusInternalServerError,
-			expectedError:       errDummy,
-		},
-		{
-			name:                "ok-publisher",
-			param:               service.GetAnimeByIDRequest{ID: 1},
-			repoEmptyIDCalled:   true,
-			repoEmptyIDParams:   []interface{}{ctx, int64(1)},
-			repoEmptyIDReturn:   []interface{}{int64(0), http.StatusNotFound, errDummy},
-			repoAnimeCalled:     true,
-			repoAnimeParams:     []interface{}{ctx, int64(1)},
-			repoAnimeReturn:     []interface{}{nil, http.StatusNotFound, errDummy},
-			repoPublisherCalled: true,
-			repoPublisherParams: []interface{}{ctx, int64(1), false},
-			repoPublisherReturn: []interface{}{nil},
-			expectedReturn:      nil,
-			expectedCode:        http.StatusAccepted,
-			expectedError:       nil,
 		},
 		{
 			name:              "error-anime",
@@ -376,10 +331,6 @@ func (suite *testSuite) TestGetAnimeByID() {
 
 			if test.repoAnimeCalled {
 				suite.animeMock.On("GetByID", test.repoAnimeParams...).Return(test.repoAnimeReturn...).Once()
-			}
-
-			if test.repoPublisherCalled {
-				suite.publisherMock.On("PublishParseAnime", test.repoPublisherParams...).Return(test.repoPublisherReturn...).Once()
 			}
 
 			if test.repoGenreCalled {

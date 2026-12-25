@@ -117,13 +117,6 @@ func (s *service) GetAnimeByID(ctx context.Context, data GetAnimeByIDRequest) (*
 	// Get anime from db.
 	animeDB, code, err := s.anime.GetByID(ctx, data.ID)
 	if err != nil {
-		if code == http.StatusNotFound {
-			// Queue to parse.
-			if err := s.publisher.PublishParseAnime(ctx, data.ID, false); err != nil {
-				return nil, http.StatusInternalServerError, stack.Wrap(ctx, err)
-			}
-			return nil, http.StatusAccepted, nil
-		}
 		return nil, code, stack.Wrap(ctx, err)
 	}
 
