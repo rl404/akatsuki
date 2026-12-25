@@ -1,2 +1,11 @@
+.git
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+cmd/akatsuki/akatsuki
 .env
 gcp-service-account.json
