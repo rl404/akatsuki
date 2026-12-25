@@ -315,14 +315,64 @@ func (suite *testSuite) TestGetRelatedByIDs() {
 
 func (suite *testSuite) TestDeleteByID() {
 	ctx := context.Background()
+	key := utils.GetKey("anime", 1)
 
-	request := int64(1)
+	tests := []struct {
+		name               string
+		id                 int64
+		repoParams         []interface{}
+		repoReturn         []interface{}
+		cacherDeleteCalled bool
+		cacherDeleteParams []interface{}
+		cacherDeleteReturn error
+		expectedCode       int
+		expectedError      error
+	}{
+		{
+			name:          "error-repo",
+			id:            1,
+			repoParams:    []interface{}{ctx, int64(1)},
+			repoReturn:    []interface{}{http.StatusInternalServerError, errDummy},
+			expectedCode:  http.StatusInternalServerError,
+			expectedError: errDummy,
+		},
+		{
+			name:               "error-cache",
+			id:                 1,
+			repoParams:         []interface{}{ctx, int64(1)},
+			repoReturn:         []interface{}{http.StatusOK, nil},
+			cacherDeleteCalled: true,
+			cacherDeleteParams: []interface{}{ctx, key},
+			cacherDeleteReturn: errDummy,
+			expectedCode:       http.StatusInternalServerError,
+			expectedError:      errors.ErrInternalCache,
+		},
+		{
+			name:               "ok",
+			id:                 1,
+			repoParams:         []interface{}{ctx, int64(1)},
+			repoReturn:         []interface{}{http.StatusOK, nil},
+			cacherDeleteCalled: true,
+			cacherDeleteParams: []interface{}{ctx, key},
+			cacherDeleteReturn: nil,
+			expectedCode:       http.StatusOK,
+			expectedError:      nil,
+		},
+	}
 
-	suite.repoMock.On("DeleteByID", ctx, request).Return(http.StatusOK, nil).Once()
+	for _, test := range tests {
+		suite.Run(test.name, func() {
+			suite.repoMock.On("DeleteByID", test.repoParams...).Return(test.repoReturn...).Once()
 
-	code, err := suite.cache.DeleteByID(ctx, request)
-	suite.Equal(http.StatusOK, code)
-	suite.Nil(err)
+			if test.cacherDeleteCalled {
+				suite.cacherMock.On("Delete", test.cacherDeleteParams...).Return(test.cacherDeleteReturn).Once()
+			}
+
+			code, err := suite.cache.DeleteByID(ctx, test.id)
+			suite.Equal(test.expectedCode, code)
+			suite.ErrorIs(test.expectedError, err)
+		})
+	}
 }
 
 func (suite *testSuite) TestGetHistories() {
