@@ -1,7 +1,7 @@
 services:
   akatsuki-mock:
     container_name: akatsuki-mock
-    image: vektra/mockery:v3.9.2
+    image: vektra/mockery:v3.10.0
     working_dir: /akatsuki
     command: --config tests/.mockery.yml
     volumes:
